@@ -136,3 +136,94 @@ body {
   animation: shimmer 2s infinite;
   content: '';
 }
+
+/* Smooth page, card, modal & dropdown transitions */
+@keyframes livioFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes livioFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes livioPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes livioDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-page-enter {
+  animation: livioFadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-card-enter {
+  animation: livioFadeUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in,
+.animate-in.fade-in {
+  animation: livioFadeIn 0.2s ease-out both;
+}
+
+.animate-in.zoom-in-95 {
+  animation: livioPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-dropdown-enter {
+  animation: livioDropdownIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.livio-card-lift {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease;
+}
+
+.livio-card-lift:hover {
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-page-enter,
+  .animate-card-enter,
+  .animate-fade-in,
+  .animate-in.fade-in,
+  .animate-in.zoom-in-95,
+  .animate-dropdown-enter {
+    animation: none !important;
+  }
+  .livio-card-lift:hover {
+    transform: none !important;
+  }
+}

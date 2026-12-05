@@ -2,6 +2,7 @@ import "./globals.css";
 import Navbar from "../components/Layout/Navbar";
 import Footer from "../components/Layout/Footer";
 import MobileBottomNav from "../components/Layout/MobileBottomNav";
+import PageTransition from "../components/Layout/PageTransition";
 import { ThemeProvider } from "../context/ThemeContext";
 import { PreferencesProvider } from "../context/PreferencesContext";
 import { Analytics } from "@vercel/analytics/next";
@@ -52,6 +53,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en-IN"
+      data-scroll-behavior="smooth"
       className="h-full antialiased"
       suppressHydrationWarning
     >
@@ -78,13 +80,16 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-primary-500 selection:text-white">
+      <body
+        className="min-h-full flex flex-col bg-background text-foreground selection:bg-primary-500 selection:text-white"
+        suppressHydrationWarning
+      >
         <ThemeProvider>
           <PreferencesProvider>
             <Navbar />
-            <main className="flex-grow w-full">
+            <PageTransition>
               {children}
-            </main>
+            </PageTransition>
             <Footer />
             <MobileBottomNav />
           </PreferencesProvider>

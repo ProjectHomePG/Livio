@@ -27,7 +27,7 @@ const CHANNELS = [
 
 export default function ContactUsPage() {
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
       <header className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-8 sm:p-12 space-y-3">
         <span className="text-xs font-bold uppercase tracking-widest text-primary-600 dark:text-primary-400">
           Get in touch

@@ -402,7 +402,7 @@ export default async function PropertyDetailPage({ params }) {
                 <Link
                   key={item.id}
                   href={`/property/${encodeURIComponent(item.slug)}`}
-                  className="group bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden hover:border-primary-500 transition-colors"
+                  className="group livio-card-lift bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden hover:border-primary-500 hover:shadow-airbnb transition-all"
                 >
                   {thumb && (
                     <div className="relative aspect-[16/10] bg-slate-100 dark:bg-slate-900 overflow-hidden">
