@@ -132,7 +132,7 @@ export default function LandingPageView({
 
           {/* Live Database Stats Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 hover:border-primary-300 dark:hover:border-primary-700 transition-colors">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <Building2 className="w-3.5 h-3.5 text-primary-500" />
                 Active Listings
@@ -142,7 +142,7 @@ export default function LandingPageView({
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 hover:border-primary-300 dark:hover:border-primary-700 transition-colors">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <IndianRupee className="w-3.5 h-3.5 text-primary-500" />
                 Monthly Rent Range
@@ -156,7 +156,7 @@ export default function LandingPageView({
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 hover:border-primary-300 dark:hover:border-primary-700 transition-colors">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-primary-500" />
                 Resident Options
@@ -172,7 +172,7 @@ export default function LandingPageView({
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 hover:border-primary-300 dark:hover:border-primary-700 transition-colors">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-primary-500" />
                 Sharing Starting From

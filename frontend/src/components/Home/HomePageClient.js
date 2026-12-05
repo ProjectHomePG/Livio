@@ -8,6 +8,7 @@ import PGGrid from '../Search/PGGrid';
 import FilterModal from './FilterModal';
 import MapView from '../Search/MapView';
 import InspirationFooter from './InspirationFooter';
+import LoadingSkeleton from '../Shared/LoadingSkeleton';
 import { usePreferences } from '../../context/PreferencesContext';
 import { MapPin, X, Navigation } from 'lucide-react';
 import { getCurrentCoords } from '../../utils/geolocation';
@@ -55,7 +56,9 @@ export default function HomePage({ initialPgs = [] }) {
           setPgs(data);
         }
       } catch (err) {
-        console.error('Failed to load PGs:', err);
+        if (mounted) {
+          console.warn('Background PG inventory sync skipped:', err?.message || err);
+        }
       } finally {
         if (mounted) setLoading(false);
       }
@@ -209,6 +212,22 @@ export default function HomePage({ initialPgs = [] }) {
           ({ pg }) => (pg.priceTriple || pg.priceDouble || pg.price || 0) <= max
         );
       }
+      if (Array.isArray(activeFilters.amenities) && activeFilters.amenities.length > 0) {
+        items = items.filter(({ descLower, titleLower }) =>
+          activeFilters.amenities.every((am) => {
+            if (am === 'food') return descLower.includes('food') || descLower.includes('meal') || descLower.includes('mess');
+            if (am === 'ac') return descLower.includes('ac') || descLower.includes('air condition');
+            if (am === 'wifi') return descLower.includes('wifi') || descLower.includes('wi-fi') || descLower.includes('internet');
+            if (am === 'washroom') return descLower.includes('washroom') || descLower.includes('bathroom') || descLower.includes('attached');
+            if (am === 'parking') return descLower.includes('parking');
+            if (am === 'gym') return descLower.includes('gym') || descLower.includes('fitness');
+            if (am === 'housekeeping') return descLower.includes('clean') || descLower.includes('housekeeping');
+            if (am === 'tv') return descLower.includes('tv') || descLower.includes('television');
+            if (am === 'fridge') return descLower.includes('fridge') || descLower.includes('refrigerator');
+            return descLower.includes(am) || titleLower.includes(am);
+          })
+        );
+      }
     }
 
     return items.map(({ pg }) => pg);
@@ -281,16 +300,7 @@ export default function HomePage({ initialPgs = [] }) {
         ) : (
           <div className="pt-2">
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1920px]:grid-cols-6 gap-x-4 sm:gap-x-6 gap-y-8 sm:gap-y-10">
-                {Array.from({ length: 12 }).map((_, i) => (
-                  <div key={i} className="space-y-3">
-                    <div className="aspect-[20/19] rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
-                    <div className="h-4 w-3/4 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-                    <div className="h-3 w-1/2 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-                    <div className="h-4 w-1/3 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-                  </div>
-                ))}
-              </div>
+              <LoadingSkeleton type="GRID" count={12} />
             ) : filteredPgs.length > 0 ? (
               <PGGrid pgs={filteredPgs} />
             ) : selectedLocation === 'near_me' && !hasNearMeCoords ? (

@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
-import { Heart, Search, Sparkles } from 'lucide-react';
+import { Heart, Search, Sparkles, LogIn } from 'lucide-react';
 import authService from '@/services/authService';
 import pgService from '@/services/pgService';
 import PGGrid from '@/components/Search/PGGrid';
+import LoadingSkeleton from '@/components/Shared/LoadingSkeleton';
+import { AUTH_ENABLED } from '@/config';
 import { usePreferences } from '@/context/PreferencesContext';
 
 export default function FavoritesPage() {
@@ -13,16 +15,23 @@ export default function FavoritesPage() {
   const [allFetchedPgs, setAllFetchedPgs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [signedIn, setSignedIn] = useState(false);
 
-  const loadFavorites = async () => {
+  const loadFavorites = useCallback(async () => {
     setIsLoading(true);
     setError(null);
+    const authed = authService.isAuthenticated();
+    setSignedIn(authed);
     try {
-      if (authService.isAuthenticated()) {
+      if (authed) {
         const data = await pgService.getFavorites();
         setAllFetchedPgs(data || []);
       } else {
-        const localFavIds = Array.from(favoriteIds.size > 0 ? favoriteIds : new Set(JSON.parse(localStorage.getItem('livio_local_favs') || '[]')));
+        const localFavIds = Array.from(
+          favoriteIds.size > 0
+            ? favoriteIds
+            : new Set(JSON.parse(localStorage.getItem('livio_local_favs') || '[]'))
+        );
         if (localFavIds.length > 0) {
           const allPgs = await pgService.getAll();
           const matched = allPgs.filter((p) => localFavIds.includes(p.id));
@@ -37,11 +46,11 @@ export default function FavoritesPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [favoriteIds]);
 
   useEffect(() => {
     loadFavorites();
-  }, []);
+  }, [loadFavorites]);
 
   // Filter in real-time according to current favoriteIds
   const displayedFavorites = useMemo(() => {
@@ -87,17 +96,25 @@ export default function FavoritesPage() {
         </div>
       )}
 
+      {AUTH_ENABLED && !signedIn && displayedFavorites.length > 0 && (
+        <div className="mt-6 p-4 rounded-2xl bg-gradient-to-r from-rose-50 to-slate-50 dark:from-rose-950/30 dark:to-slate-900 border border-rose-200/70 dark:border-rose-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in">
+          <div className="text-xs text-slate-700 dark:text-slate-300">
+            <span className="font-bold text-slate-900 dark:text-white">Saved locally on this browser.</span>{' '}
+            Sign in to sync your wishlists across all devices.
+          </div>
+          <Link
+            href="/login"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-opacity self-start sm:self-auto"
+          >
+            <LogIn className="w-3.5 h-3.5" />
+            Sign in
+          </Link>
+        </div>
+      )}
+
       <div className="pt-8">
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-6 gap-y-10">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="space-y-3">
-                <div className="aspect-[20/19] rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
-                <div className="h-4 w-3/4 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-                <div className="h-3 w-1/2 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-              </div>
-            ))}
-          </div>
+          <LoadingSkeleton type="GRID" count={6} />
         ) : displayedFavorites.length === 0 ? (
           <div className="text-center py-20 max-w-md mx-auto">
             <div className="w-16 h-16 rounded-full bg-rose-50 dark:bg-rose-950/30 text-rose-500 flex items-center justify-center mx-auto mb-4">

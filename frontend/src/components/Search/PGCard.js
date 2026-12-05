@@ -64,8 +64,8 @@ function PGCard({ pg, priority = false }) {
   const imageAlt = `${pg.title || 'PG Stay'} - ${genderLabel} PG in ${pg.city || 'India'}`;
 
   return (
-    <article className="group relative flex flex-col cursor-pointer select-none">
-      <div className="relative aspect-[20/19] w-full rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-sm transition-all duration-300">
+    <article className="group relative flex flex-col cursor-pointer select-none livio-card-lift">
+      <div className="relative aspect-[20/19] w-full rounded-2xl overflow-hidden bg-slate-200/70 dark:bg-slate-800 shadow-sm group-hover:shadow-airbnb-hover transition-all duration-300">
         <Link href={propertyHref} className="relative block w-full h-full">
           <Image
             src={activeSrc}
@@ -76,6 +76,7 @@ function PGCard({ pg, priority = false }) {
             unoptimized={!isOptimizableUrl(activeSrc)}
             className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 via-black/15 to-transparent" />
         </Link>
 
         <button
@@ -94,10 +95,14 @@ function PGCard({ pg, priority = false }) {
           />
         </button>
 
-        {isGuestFavourite && (
+        {isGuestFavourite ? (
           <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white text-[11px] font-bold shadow-md backdrop-blur">
             <Sparkles className="w-3 h-3 text-amber-500 fill-amber-500" />
             <span>Guest favourite</span>
+          </div>
+        ) : (
+          <div className="absolute top-3.5 left-3.5 z-10 px-2.5 py-1 rounded-full bg-slate-900/70 text-white text-[10px] font-bold tracking-wide backdrop-blur-xs">
+            {genderLabel}
           </div>
         )}
 

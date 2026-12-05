@@ -54,7 +54,7 @@ export default function BlogIndexPage() {
         {BLOG_POSTS.map((post) => (
           <article
             key={post.slug}
-            className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 flex flex-col justify-between hover:border-primary-500 transition-colors shadow-sm"
+            className="livio-card-lift bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 flex flex-col justify-between hover:border-primary-500 hover:shadow-md transition-all shadow-sm"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">

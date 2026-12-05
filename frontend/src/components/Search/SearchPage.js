@@ -244,16 +244,7 @@ export default function SearchPage() {
         ) : (
           <div className="pt-6">
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1920px]:grid-cols-6 gap-x-4 sm:gap-x-6 gap-y-8 sm:gap-y-10">
-                {Array.from({ length: 12 }).map((_, i) => (
-                  <div key={i} className="space-y-3">
-                    <div className="aspect-[20/19] rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
-                    <div className="h-4 w-3/4 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-                    <div className="h-3 w-1/2 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-                    <div className="h-4 w-1/3 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-                  </div>
-                ))}
-              </div>
+              <LoadingSkeleton type="GRID" count={12} />
             ) : isNearMeMode && !hasNearMeCoords ? (
               <div className="text-center py-24 max-w-md mx-auto">
                 <Navigation className="w-12 h-12 text-primary-500 mx-auto mb-4" />
