@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import {
-  Globe,
   Menu,
   User,
   Heart,
@@ -22,15 +21,12 @@ import { AUTH_ENABLED } from '@/config';
 import LivioLogo from '../Shared/LivioLogo';
 import AirbnbSearchBar from '../Home/AirbnbSearchBar';
 import ThemeToggle from '../Shared/ThemeToggle';
-import CurrencyModal from '../Shared/CurrencyModal';
 import { usePreferences } from '@/context/PreferencesContext';
 
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const {
-    currentCurrency,
-    setIsCurrencyModalOpen,
     isMapView,
     toggleMapView,
     setIsMapView,
@@ -151,20 +147,6 @@ export default function Navbar() {
                 </span>
               )}
             </Link>
-
-            {/* Currency / Language selector (Tablet & Desktop) */}
-            <button
-              type="button"
-              onClick={() => setIsCurrencyModalOpen(true)}
-              className="p-2 sm:px-3 sm:py-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer hidden md:flex items-center justify-center text-xs font-semibold gap-1.5"
-              aria-label="Language & currency"
-              title={`Currency: ${currentCurrency?.label || 'Indian Rupee'} (${currentCurrency?.code || 'INR'})`}
-            >
-              <Globe className="w-4 h-4 text-slate-500" />
-              <span className="font-bold">
-                {currentCurrency?.code === 'INR' ? '₹ INR' : `${currentCurrency?.symbol || '₹'} ${currentCurrency?.code}`}
-              </span>
-            </button>
 
             {/* Theme Toggle (Always visible) */}
             <ThemeToggle />
@@ -311,8 +293,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Global Currency Selection Modal */}
-      <CurrencyModal />
     </header>
   );
 }

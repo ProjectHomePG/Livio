@@ -4,10 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { Globe } from 'lucide-react';
 import LivioLogo from '../Shared/LivioLogo';
-import { usePreferences } from '@/context/PreferencesContext';
 
 export default function Footer() {
-  const { currentCurrency, setIsCurrencyModalOpen } = usePreferences();
 
   return (
     <footer className="w-full bg-[#F7F7F7] dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-300 transition-colors">
@@ -16,7 +14,7 @@ export default function Footer() {
         <div className="pb-8 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <LivioLogo />
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md">
-            Livio (PG Near Me) — India&apos;s discovery platform for paying guest accommodations, student hostels, and co-living spaces across 14 cities.
+            Livio PG Near Me — India&apos;s discovery platform for paying guest accommodations, student hostels, and co-living spaces across 14 cities.
           </p>
         </div>
 
@@ -83,7 +81,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1">
-            <span>© 2026 Livio · PG Near Me</span>
+            <span>© 2026 Livio PG Near Me</span>
             <span>·</span>
             <Link href="/privacy-policy" className="hover:underline">Privacy</Link>
             <span>·</span>
@@ -96,26 +94,9 @@ export default function Footer() {
             <Link href="/blog" className="hover:underline">Blog</Link>
           </div>
 
-          <div className="flex items-center gap-6 font-semibold text-slate-900 dark:text-white">
-            <button
-              type="button"
-              onClick={() => setIsCurrencyModalOpen(true)}
-              className="flex items-center gap-2 hover:underline cursor-pointer"
-            >
-              <Globe className="w-4 h-4 text-slate-500" />
-              <span>English (IN)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsCurrencyModalOpen(true)}
-              className="hover:underline cursor-pointer"
-              title={`Active currency: ${currentCurrency?.label || 'Indian Rupee'}`}
-            >
-              <span>
-                {currentCurrency?.code === 'INR' ? '₹ INR' : `${currentCurrency?.symbol || '₹'} ${currentCurrency?.code}`}
-              </span>
-            </button>
+          <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+            <Globe className="w-4 h-4 text-slate-500" />
+            <span>English (IN)</span>
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { SITE_HOST } from './seo';
 
-export const OG_ALT = 'Livio - PG Near Me | Verified Paying Guest, Hostel & Co-Living';
+export const OG_ALT = 'Livio PG Near Me | Verified Paying Guest, Hostel & Co-Living';
 export const OG_SIZE = { width: 1200, height: 630 };
 
 export function OgImageBody() {
