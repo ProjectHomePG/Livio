@@ -28,7 +28,7 @@ const websiteJsonLd = {
     {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
-      name: `${SITE_NAME} - PG Near Me`,
+      name: 'Livio PG Near Me',
       alternateName: 'Livio PG Near Me',
       url: `${SITE_URL}/`,
       inLanguage: 'en-IN',
@@ -104,7 +104,7 @@ export default async function HomePage() {
       <header className="w-full bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 transition-colors">
         <div className="max-w-[1120px] mx-auto px-4 sm:px-6 md:px-10 pt-6 sm:pt-8 pb-5 space-y-1.5">
           <h1 className="text-lg sm:text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
-            PG Near Me - Paying Guest, Hostel &amp; Co-Living Stays Across India
+            Livio PG Near Me - Paying Guest, Hostel &amp; Co-Living Stays Across India
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
             Search boys PG, girls PG, student PG and co-living spaces near colleges, tech parks and

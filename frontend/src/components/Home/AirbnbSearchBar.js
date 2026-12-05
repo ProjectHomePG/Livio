@@ -289,7 +289,7 @@ export default function AirbnbSearchBar() {
             <span className="text-xs font-extrabold uppercase tracking-wider text-primary-500">
               Search Stays
             </span>
-            <span className="text-xs text-slate-400 hidden xs:inline">· Livio (PG Near Me)</span>
+            <span className="text-xs text-slate-400 hidden xs:inline">· Livio PG Near Me</span>
           </div>
           <button
             type="button"
