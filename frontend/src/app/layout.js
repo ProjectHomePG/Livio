@@ -32,6 +32,10 @@ export const metadata = {
     "Livio",
   ],
   authors: [{ name: "Livio" }],
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
   openGraph: {
     title: "Livio PG Near Me | Verified PG, Rooms and Co-Living",
     description:

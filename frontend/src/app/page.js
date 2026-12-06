@@ -51,7 +51,7 @@ const websiteJsonLd = {
       url: `${SITE_URL}/`,
       logo: {
         '@type': 'ImageObject',
-        url: `${SITE_URL}/logo.svg`,
+        url: `${SITE_URL}/icon.svg`,
         width: 512,
         height: 512,
       },
