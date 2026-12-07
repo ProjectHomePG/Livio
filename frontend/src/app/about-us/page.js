@@ -67,13 +67,13 @@ export default function AboutUsPage() {
       {/* Hero */}
       <header className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-8 sm:p-12 space-y-4">
         <span className="text-xs font-bold uppercase tracking-widest text-primary-600 dark:text-primary-400">
-          About Livio - PG Near Me
+          About Livio PG Near Me
         </span>
         <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white leading-tight">
           Finding a place to live should not take months.
         </h1>
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl">
-          Livio (PG Near Me) is India&apos;s modern discovery platform for paying guest (PG) and co-living accommodations.
+          Livio PG Near Me is India&apos;s modern discovery platform for paying guest (PG) and co-living accommodations.
           We connect seekers directly with verified hosts, so students and working professionals can find a room
           near their college or workplace without paying a broker.
         </p>

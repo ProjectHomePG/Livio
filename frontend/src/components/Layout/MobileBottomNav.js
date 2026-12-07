@@ -14,7 +14,10 @@ export default function MobileBottomNav() {
   const { setIsSearchModalOpen } = usePreferences();
 
   useEffect(() => {
-    setUser(authService.getCurrentUser());
+    const sync = () => setUser(authService.getCurrentUser());
+    sync();
+    window.addEventListener('livio-auth-changed', sync);
+    return () => window.removeEventListener('livio-auth-changed', sync);
   }, []);
 
   // Don't show inside admin screens

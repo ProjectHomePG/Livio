@@ -63,7 +63,7 @@ export default async function BlogArticlePage({ params }) {
       url: `${SITE_URL}/`,
       logo: {
         '@type': 'ImageObject',
-        url: `${SITE_URL}/logo.svg`,
+        url: `${SITE_URL}/icon.svg`,
       },
     },
   };

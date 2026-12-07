@@ -4,7 +4,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.bestpg
 export const SITE_HOST = 'bestpgnearme.com';
 export const SUPPORT_EMAIL = 'support@bestpgnearme.com';
 
-export const HOME_TITLE = 'PG Near Me | Verified Paying Guest, Hostel & Co-Living | Livio';
+export const HOME_TITLE = 'Livio PG Near Me | Verified Paying Guest, Hostel & Co-Living';
 
 export const HOME_DESCRIPTION =
   'Search PG near me on Livio to compare verified paying guest rooms for boys and girls, student PG, coliving spaces, and hostels near colleges, tech parks, and metro stations across India.';

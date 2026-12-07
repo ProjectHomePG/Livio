@@ -1,6 +1,6 @@
 import { SITE_HOST } from './seo';
 
-export const OG_ALT = 'Livio - PG Near Me | Verified Paying Guest, Hostel & Co-Living';
+export const OG_ALT = 'Livio PG Near Me | Verified Paying Guest, Hostel & Co-Living';
 export const OG_SIZE = { width: 1200, height: 630 };
 
 export function OgImageBody() {
@@ -28,12 +28,23 @@ export function OgImageBody() {
             width: '72px',
             height: '72px',
             borderRadius: '20px',
-            background: 'linear-gradient(135deg, #f43f5e, #fb7185)',
-            fontSize: '40px',
-            fontWeight: 800,
+            background: '#ffffff',
           }}
         >
-          L
+          <svg viewBox="0 0 40 40" width="56" height="56" fill="none">
+            <path
+              d="M20 6.5L8 16.5C7 17.3 6.5 18.5 6.5 19.8V30C6.5 32 8 33.5 10 33.5H30C32 33.5 33.5 32 33.5 30V19.8C33.5 18.5 33 17.3 32 16.5L20 6.5Z"
+              stroke="#E00B41"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M20 15C17.5 15 15.5 17 15.5 19.5C15.5 23 20 26.5 20 26.5C20 26.5 24.5 23 24.5 19.5C24.5 17 22.5 15 20 15Z"
+              fill="#FF385C"
+            />
+            <circle cx="20" cy="19.5" r="1.8" fill="#ffffff" />
+          </svg>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{ fontSize: '34px', fontWeight: 800 }}>Livio</span>

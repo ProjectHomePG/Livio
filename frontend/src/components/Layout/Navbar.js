@@ -4,15 +4,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import {
-  Globe,
   Menu,
   User,
   Heart,
   Shield,
   PlusCircle,
   LogOut,
-  LogIn,
-  UserPlus,
   HelpCircle,
   Map,
   List,
@@ -22,15 +19,12 @@ import { AUTH_ENABLED } from '@/config';
 import LivioLogo from '../Shared/LivioLogo';
 import AirbnbSearchBar from '../Home/AirbnbSearchBar';
 import ThemeToggle from '../Shared/ThemeToggle';
-import CurrencyModal from '../Shared/CurrencyModal';
 import { usePreferences } from '@/context/PreferencesContext';
 
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const {
-    currentCurrency,
-    setIsCurrencyModalOpen,
     isMapView,
     toggleMapView,
     setIsMapView,
@@ -43,7 +37,10 @@ export default function Navbar() {
 
   // Authentication sync
   useEffect(() => {
-    setUser(authService.getCurrentUser());
+    const refreshUser = () => {
+      setUser(authService.getCurrentUser());
+    };
+    refreshUser();
 
     authService.getSessionUser().then((sessionUser) => {
       if (sessionUser) setUser(sessionUser);
@@ -53,8 +50,10 @@ export default function Navbar() {
       setUser(updatedUser);
     }) || {};
 
+    window.addEventListener('livio-auth-changed', refreshUser);
     return () => {
       authListener?.subscription?.unsubscribe?.();
+      window.removeEventListener('livio-auth-changed', refreshUser);
     };
   }, []);
 
@@ -152,22 +151,26 @@ export default function Navbar() {
               )}
             </Link>
 
-            {/* Currency / Language selector (Tablet & Desktop) */}
-            <button
-              type="button"
-              onClick={() => setIsCurrencyModalOpen(true)}
-              className="p-2 sm:px-3 sm:py-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer hidden md:flex items-center justify-center text-xs font-semibold gap-1.5"
-              aria-label="Language & currency"
-              title={`Currency: ${currentCurrency?.label || 'Indian Rupee'} (${currentCurrency?.code || 'INR'})`}
-            >
-              <Globe className="w-4 h-4 text-slate-500" />
-              <span className="font-bold">
-                {currentCurrency?.code === 'INR' ? '₹ INR' : `${currentCurrency?.symbol || '₹'} ${currentCurrency?.code}`}
-              </span>
-            </button>
-
             {/* Theme Toggle (Always visible) */}
             <ThemeToggle />
+
+            {/* Quick Auth Pills when signed out (Tablet & Desktop) */}
+            {AUTH_ENABLED && !user && (
+              <div className="hidden sm:flex items-center gap-1.5">
+                <Link
+                  href="/login"
+                  className="px-3.5 py-2 rounded-full text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/register"
+                  className="px-4 py-2 rounded-full text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-black dark:hover:bg-slate-100 shadow-xs active:scale-95 transition-all whitespace-nowrap"
+                >
+                  Sign up
+                </Link>
+              </div>
+            )}
 
             {/* User Profile Pill Menu (Hidden on mobile as MobileBottomNav handles it) */}
             <div ref={userMenuRef} className="relative hidden sm:block">
@@ -190,7 +193,7 @@ export default function Navbar() {
 
               {/* User Dropdown Menu */}
               {userMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-modal py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-modal py-2 z-50 animate-dropdown-enter">
                   {user ? (
                     <>
                       {/* User Info Header */}
@@ -254,55 +257,32 @@ export default function Navbar() {
                       </div>
                     </>
                   ) : (
-                    <>
-                      {AUTH_ENABLED && (
-                        <div className="py-1">
-                          <Link
-                            href="/register"
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-3 px-4 py-2.5 text-xs font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800"
-                          >
-                            <UserPlus className="w-4 h-4 text-primary-500" />
-                            <span>Sign up</span>
-                          </Link>
-                          <Link
-                            href="/login"
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                          >
-                            <LogIn className="w-4 h-4 text-slate-500" />
-                            <span>Log in</span>
-                          </Link>
-                        </div>
-                      )}
-
-                      <div className="border-t border-slate-100 dark:border-slate-800 pt-1">
-                        <Link
-                          href="/favorites"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                        >
-                          <Heart className="w-4 h-4 text-slate-500" />
-                          <span>Wishlists</span>
-                        </Link>
-                        <Link
-                          href="/list-your-pg"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                        >
-                          <PlusCircle className="w-4 h-4 text-slate-500" />
-                          <span>List your PG</span>
-                        </Link>
-                        <Link
-                          href="/contact-us"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                        >
-                          <HelpCircle className="w-4 h-4 text-slate-500" />
-                          <span>Help Centre</span>
-                        </Link>
-                      </div>
-                    </>
+                    <div className="py-1">
+                      <Link
+                        href="/favorites"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      >
+                        <Heart className="w-4 h-4 text-slate-500" />
+                        <span>Wishlists</span>
+                      </Link>
+                      <Link
+                        href="/list-your-pg"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      >
+                        <PlusCircle className="w-4 h-4 text-slate-500" />
+                        <span>List your PG</span>
+                      </Link>
+                      <Link
+                        href="/contact-us"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      >
+                        <HelpCircle className="w-4 h-4 text-slate-500" />
+                        <span>Help Centre</span>
+                      </Link>
+                    </div>
                   )}
                 </div>
               )}
@@ -311,8 +291,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Global Currency Selection Modal */}
-      <CurrencyModal />
     </header>
   );
 }

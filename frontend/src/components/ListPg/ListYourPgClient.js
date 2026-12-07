@@ -164,7 +164,7 @@ export default function ListYourPgClient() {
           <div className="space-y-2.5 max-w-3xl">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-primary-600 dark:text-primary-400">
               <Building2 className="w-4 h-4" />
-              Partner with Livio (PG Near Me)
+              Partner with Livio PG Near Me
             </span>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight">
               List Your PG, Hostel or Co-Living Space on Livio

@@ -26,7 +26,13 @@ export default function PGGrid({ pgs = [], pageSize = 24 }) {
     <div className="space-y-8">
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1920px]:grid-cols-6 gap-x-4 sm:gap-x-6 gap-y-8 sm:gap-y-10">
         {visiblePgs.map((pg, idx) => (
-          <PGCard key={pg.id} pg={pg} priority={idx < 4} />
+          <div
+            key={pg.id}
+            className="animate-card-enter"
+            style={{ animationDelay: `${Math.min(idx % pageSize, 12) * 28}ms` }}
+          >
+            <PGCard pg={pg} priority={idx < 4} />
+          </div>
         ))}
       </div>
 
@@ -35,7 +41,7 @@ export default function PGGrid({ pgs = [], pageSize = 24 }) {
           <button
             type="button"
             onClick={() => setVisibleCount((prev) => prev + pageSize)}
-            className="px-7 py-3 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-sm"
+            className="px-7 py-3 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold hover:opacity-90 hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer shadow-md"
           >
             Show more stays ({Math.min(pageSize, remaining)} more · {remaining} remaining)
           </button>
