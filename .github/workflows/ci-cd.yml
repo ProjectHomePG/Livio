@@ -35,7 +35,7 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://qtnevwoavtfipksvxipw.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_IEUMfs3TrTbS31mFq34Dug_pl7qOQUi
-          NEXT_PUBLIC_SITE_URL: https://bestpgnearme.com
+          NEXT_PUBLIC_SITE_URL: https://www.bestpgnearme.com
         run: |
           cd frontend
           npm run build

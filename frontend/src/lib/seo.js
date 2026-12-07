@@ -1,6 +1,6 @@
 export const SITE_NAME = 'Livio';
 export const SITE_BRAND = 'Livio PG Near Me';
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://bestpgnearme.com').replace(/\/+$/, '');
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.bestpgnearme.com').replace(/\/+$/, '');
 export const SITE_HOST = 'bestpgnearme.com';
 export const SUPPORT_EMAIL = 'support@bestpgnearme.com';
 

@@ -7,7 +7,7 @@ import { PreferencesProvider } from "../context/PreferencesContext";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://bestpgnearme.com";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.bestpgnearme.com";
 const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
 
 export const metadata = {
