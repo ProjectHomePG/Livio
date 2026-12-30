@@ -8,7 +8,6 @@ Google Maps scraper for Livio PG Finder using [gosom/google-maps-scraper](https:
 - No proxies needed (runs slowly but safely)
 
 ## Directory Structure
-
 ```
 scraper/
 ├── docker-compose.yml      # Docker config
