@@ -15,6 +15,7 @@ export function PreferencesProvider({ children }) {
   const [userCoords, setUserCoordsState] = useState(null);
   const [isMapView, setIsMapView] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState(() => new Set());
+  const [compareIds, setCompareIds] = useState([]);
 
   const setSelectedLocation = (value) => {
     setSelectedLocationState((prev) => {
@@ -81,6 +82,16 @@ export function PreferencesProvider({ children }) {
           }
         } catch {
           // ignore malformed coords
+        }
+      }
+
+      const savedCompare = localStorage.getItem('livio_compare_ids');
+      if (savedCompare) {
+        try {
+          const parsed = JSON.parse(savedCompare);
+          if (Array.isArray(parsed)) setCompareIds(parsed.slice(0, 4));
+        } catch {
+          // ignore malformed compare list
         }
       }
     } catch {
@@ -154,6 +165,37 @@ export function PreferencesProvider({ children }) {
     }
   }, [favoriteIds]);
 
+  const isCompared = useCallback((pgId) => compareIds.includes(pgId), [compareIds]);
+
+  const toggleCompare = useCallback((pgId) => {
+    setCompareIds((prev) => {
+      let next;
+      if (prev.includes(pgId)) {
+        next = prev.filter((id) => id !== pgId);
+      } else if (prev.length >= 4) {
+        // Keep max 4: drop oldest and append newest
+        next = [...prev.slice(1), pgId];
+      } else {
+        next = [...prev, pgId];
+      }
+      try {
+        localStorage.setItem('livio_compare_ids', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const clearCompare = useCallback(() => {
+    setCompareIds([]);
+    try {
+      localStorage.removeItem('livio_compare_ids');
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   const toggleShowTotalBeforeTax = () => {
     setShowTotalBeforeTax((prev) => {
       const next = !prev;
@@ -203,6 +245,10 @@ export function PreferencesProvider({ children }) {
         favoriteIds,
         isFavorite,
         toggleFavorite,
+        compareIds,
+        isCompared,
+        toggleCompare,
+        clearCompare,
       }}
     >
       {children}
@@ -235,6 +281,10 @@ export function usePreferences() {
       favoriteIds: new Set(),
       isFavorite: () => false,
       toggleFavorite: async () => {},
+      compareIds: [],
+      isCompared: () => false,
+      toggleCompare: () => {},
+      clearCompare: () => {},
     };
   }
   return ctx;

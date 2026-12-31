@@ -3,7 +3,7 @@
 import React, { useState, memo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Star, Heart, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { Star, Heart, ChevronLeft, ChevronRight, Sparkles, GitCompareArrows } from 'lucide-react';
 import { usePreferences } from '@/context/PreferencesContext';
 
 const FALLBACK_IMAGES = [
@@ -19,7 +19,7 @@ function isOptimizableUrl(url) {
 }
 
 function PGCard({ pg, priority = false }) {
-  const { formatPrice, showTotalBeforeTax, isFavorite, toggleFavorite } = usePreferences();
+  const { formatPrice, showTotalBeforeTax, isFavorite, toggleFavorite, isCompared, toggleCompare } = usePreferences();
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isHeartAnimating, setIsHeartAnimating] = useState(false);
@@ -34,6 +34,13 @@ function PGCard({ pg, priority = false }) {
   }, [pg.images]);
 
   const favorited = isFavorite(pg.id);
+  const compared = isCompared(pg.id);
+
+  const handleCompareClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleCompare(pg.id);
+  };
 
   const handleFavoriteClick = (e) => {
     e.preventDefault();
@@ -90,21 +97,37 @@ function PGCard({ pg, priority = false }) {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 via-black/15 to-transparent" />
         </Link>
 
-        <button
-          type="button"
-          onClick={handleFavoriteClick}
-          aria-label={favorited ? 'Remove from favorites' : 'Add to favorites'}
-          className="absolute top-3 right-3 z-10 p-2 rounded-full hover:scale-110 active:scale-95 transition-transform cursor-pointer"
-        >
-          <Heart
-            className={`w-6 h-6 transition-all duration-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] ${
-              favorited
-                ? 'fill-[#FF385C] text-[#FF385C]'
-                : 'fill-black/20 text-white hover:text-white/90'
-            } ${isHeartAnimating ? 'scale-125' : 'scale-100'}`}
-            strokeWidth={1.8}
-          />
-        </button>
+        <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleCompareClick}
+            aria-label={compared ? 'Remove from compare' : 'Add to compare'}
+            title={compared ? 'Remove from compare' : 'Compare this PG'}
+            className={`p-1.5 rounded-full backdrop-blur-md transition-all duration-200 cursor-pointer hover:scale-110 active:scale-95 ${
+              compared
+                ? 'bg-indigo-600 text-white shadow-md'
+                : 'bg-black/35 text-white hover:bg-black/55'
+            }`}
+          >
+            <GitCompareArrows className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleFavoriteClick}
+            aria-label={favorited ? 'Remove from favorites' : 'Add to favorites'}
+            className="p-1.5 rounded-full hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+          >
+            <Heart
+              className={`w-6 h-6 transition-all duration-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] ${
+                favorited
+                  ? 'fill-[#FF385C] text-[#FF385C]'
+                  : 'fill-black/20 text-white hover:text-white/90'
+              } ${isHeartAnimating ? 'scale-125' : 'scale-100'}`}
+              strokeWidth={1.8}
+            />
+          </button>
+        </div>
 
         {isGuestFavourite ? (
           <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white text-[11px] font-bold shadow-md backdrop-blur">

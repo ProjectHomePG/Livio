@@ -69,13 +69,13 @@ export default function Footer() {
             <h3 className="font-bold text-slate-900 dark:text-white mb-3 text-xs">Dashboards &amp; Accounts</h3>
             <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
               <li><Link href="/account" className="hover:text-sky-600 dark:hover:text-sky-400 hover:underline">My Account</Link></li>
+              <li><Link href="/bookings" className="hover:text-primary-600 dark:hover:text-primary-400 hover:underline">Bookings</Link></li>
+              <li><Link href="/enquiries" className="hover:text-teal-600 dark:hover:text-teal-400 hover:underline">Enquiries</Link></li>
+              <li><Link href="/compare" className="hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline">Compare PGs</Link></li>
               <li><Link href="/favorites" className="hover:text-rose-600 dark:hover:text-rose-400 hover:underline">Saved Wishlists</Link></li>
-              <li><Link href="/login" className="hover:underline">Sign In</Link></li>
-              <li><Link href="/register" className="hover:underline">Create Account</Link></li>
               <li><Link href="/admin" className="hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline">Host &amp; Admin Studio</Link></li>
               <li><Link href="/admin/inquiries" className="hover:text-teal-600 dark:hover:text-teal-400 hover:underline">Leads &amp; Inquiries</Link></li>
               <li><Link href="/admin/reviews" className="hover:text-amber-600 dark:hover:text-amber-400 hover:underline">Guest Reviews</Link></li>
-              <li><Link href="/admin/settings" className="hover:underline">Host Settings</Link></li>
             </ul>
           </div>
 
