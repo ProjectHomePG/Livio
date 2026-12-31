@@ -8,7 +8,6 @@ import {
   User,
   Heart,
   Shield,
-  PlusCircle,
   LogOut,
   HelpCircle,
   Map,
@@ -16,11 +15,13 @@ import {
   MessageSquare,
   Star,
   BookOpen,
+  CalendarCheck,
+  GitCompareArrows,
+  MailQuestion,
 } from 'lucide-react';
 import authService from '@/services/authService';
 import { AUTH_ENABLED } from '@/config';
 import LivioLogo from '../Shared/LivioLogo';
-import AirbnbSearchBar from '../Home/AirbnbSearchBar';
 import ThemeToggle from '../Shared/ThemeToggle';
 import { usePreferences } from '@/context/PreferencesContext';
 
@@ -31,13 +32,13 @@ export default function Navbar() {
     isMapView,
     toggleMapView,
     setIsMapView,
+    compareIds,
   } = usePreferences();
 
   const [user, setUser] = useState(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
 
-  // Authentication sync
   useEffect(() => {
     const refreshUser = () => {
       setUser(authService.getCurrentUser());
@@ -59,7 +60,6 @@ export default function Navbar() {
     };
   }, []);
 
-  // Close user menu on outside click
   useEffect(() => {
     function handleClickOutside(e) {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
@@ -86,11 +86,37 @@ export default function Navbar() {
     }
   };
 
+  const compareCount = compareIds?.length || 0;
+
+  const primaryLinks = [
+    {
+      href: '/bookings',
+      label: 'Bookings',
+      icon: CalendarCheck,
+      active: pathname === '/bookings',
+      activeTone: 'bg-primary-50 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-800/60',
+    },
+    {
+      href: '/enquiries',
+      label: 'Enquiries',
+      icon: MailQuestion,
+      active: pathname === '/enquiries',
+      activeTone: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800/60',
+    },
+    {
+      href: '/compare',
+      label: 'Compare',
+      icon: GitCompareArrows,
+      active: pathname === '/compare',
+      badge: compareCount > 0 ? String(compareCount) : null,
+      activeTone: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/60',
+    },
+  ];
+
   return (
     <header className="sticky top-0 z-40 w-full livio-glass border-b border-stone-200/80 dark:border-slate-800/90 shadow-2xs transition-colors">
       <div className="max-w-[2520px] mx-auto px-3 sm:px-6 md:px-10 xl:px-20">
-        <div className="flex items-center justify-between h-16 sm:h-20 gap-1.5 sm:gap-3 md:gap-4">
-          
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
           {/* 1. Left: Brand Logo */}
           <div className="flex-shrink-0">
             <Link href="/" className="inline-block focus:outline-none" aria-label="Livio Home">
@@ -98,13 +124,34 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* 2. Center: Sleek Airbnb Search Pill */}
-          <div className="flex-1 flex justify-center items-center px-1 sm:px-2 md:px-4 min-w-0 max-w-full">
-            <AirbnbSearchBar />
-          </div>
+          {/* 2. Center: Primary Navigation (Bookings, Enquiries, Compare) */}
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1.5 bg-stone-100/80 dark:bg-slate-800/70 p-1 rounded-full border border-stone-200/80 dark:border-slate-700/70">
+            {primaryLinks.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border transition-all duration-200 active:scale-95 whitespace-nowrap ${
+                    item.active
+                      ? `${item.activeTone} shadow-xs`
+                      : 'border-transparent text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{item.label}</span>
+                  {item.badge && (
+                    <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center animate-nav-pill">
+                      {item.badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
 
-          {/* 3. Right: Show Map, Host CTA, Currency, Theme & User Menu */}
-          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+          {/* 3. Right: Map Toggle, Theme, Auth & User Menu */}
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
             {/* Show Map / List Toggle Button */}
             <button
               type="button"
@@ -112,7 +159,7 @@ export default function Navbar() {
               className={`flex items-center justify-center p-2 sm:px-3 sm:py-2 md:px-3.5 rounded-full border text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95 ${
                 isMapView
                   ? 'border-primary-500 bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-300 ring-2 ring-primary-500/20'
-                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
+                  : 'border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/80 hover:bg-stone-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200'
               }`}
               aria-label={isMapView ? 'Show list view' : 'Show map view'}
               title={isMapView ? 'Show list view' : 'Show map view'}
@@ -120,25 +167,16 @@ export default function Navbar() {
               {isMapView ? (
                 <>
                   <List className="w-4 h-4 sm:w-3.5 sm:h-3.5 stroke-[2.5]" />
-                  <span className="hidden sm:inline ml-1.5">Show list</span>
+                  <span className="hidden lg:inline ml-1.5">Show list</span>
                 </>
               ) : (
                 <>
                   <Map className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-primary-500 stroke-[2.2]" />
-                  <span className="hidden sm:inline ml-1.5">Show map</span>
+                  <span className="hidden lg:inline ml-1.5">Show map</span>
                 </>
               )}
             </button>
 
-            {/* List your PG CTA (Large screens only) */}
-            <Link
-              href={user && (user.role === 'ROLE_ADMIN' || user.role === 'ROLE_OWNER') ? '/admin/add-pg' : '/list-your-pg'}
-              className="hidden xl:inline-block px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
-            >
-              List your PG
-            </Link>
-
-            {/* Theme Toggle (Always visible) */}
             <ThemeToggle />
 
             {/* Quick Auth Pills when signed out (Tablet & Desktop) */}
@@ -146,30 +184,30 @@ export default function Navbar() {
               <div className="hidden sm:flex items-center gap-1.5">
                 <Link
                   href="/login"
-                  className="px-3.5 py-2 rounded-full text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+                  className="px-3.5 py-2 rounded-full text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
                 >
                   Log in
                 </Link>
                 <Link
                   href="/register"
-                  className="px-4 py-2 rounded-full text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-black dark:hover:bg-slate-100 shadow-xs active:scale-95 transition-all whitespace-nowrap"
+                  className="px-4 py-2 rounded-full text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 shadow-xs active:scale-95 transition-all whitespace-nowrap"
                 >
                   Sign up
                 </Link>
               </div>
             )}
 
-            {/* User Profile Pill Menu (Hidden on mobile as MobileBottomNav handles it) */}
+            {/* User Profile Pill Menu */}
             <div ref={userMenuRef} className="relative hidden sm:block">
               <button
                 type="button"
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-2 py-1.5 px-2.5 sm:px-3 rounded-full border border-slate-300 dark:border-slate-700 hover:shadow-md transition-all cursor-pointer bg-white dark:bg-slate-900"
+                className="flex items-center gap-2 py-1.5 px-2.5 sm:px-3 rounded-full border border-stone-300 dark:border-slate-700 hover:shadow-md transition-all cursor-pointer bg-white dark:bg-slate-900"
                 aria-label="Main navigation menu"
                 aria-expanded={userMenuOpen}
               >
                 <Menu className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-slate-700 text-white flex items-center justify-center text-xs font-bold overflow-hidden">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-slate-800 text-white flex items-center justify-center text-xs font-bold overflow-hidden">
                   {user ? (
                     user.name ? user.name.charAt(0).toUpperCase() : 'U'
                   ) : (
@@ -178,12 +216,10 @@ export default function Navbar() {
                 </div>
               </button>
 
-              {/* User Dropdown Menu */}
               {userMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-modal py-2 z-50 animate-dropdown-enter">
+                <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-2xl shadow-modal py-2 z-50 animate-dropdown-enter">
                   {user ? (
                     <>
-                      {/* User Info Header */}
                       <div className="px-4 py-3 border-b border-stone-100 dark:border-slate-800">
                         <div className="flex items-center justify-between gap-2">
                           <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
@@ -208,17 +244,48 @@ export default function Navbar() {
                         <Link
                           href="/account"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-sky-50 dark:hover:bg-sky-950/30"
                         >
-                          <User className="w-4 h-4 text-slate-500" />
+                          <User className="w-4 h-4 text-sky-500" />
                           <span>My Account</span>
+                        </Link>
+                        <Link
+                          href="/bookings"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-primary-50 dark:hover:bg-primary-950/30"
+                        >
+                          <CalendarCheck className="w-4 h-4 text-primary-500" />
+                          <span>My Bookings</span>
+                        </Link>
+                        <Link
+                          href="/enquiries"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-teal-950/30"
+                        >
+                          <MailQuestion className="w-4 h-4 text-teal-500" />
+                          <span>My Enquiries</span>
+                        </Link>
+                        <Link
+                          href="/compare"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center justify-between px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
+                        >
+                          <span className="flex items-center gap-3">
+                            <GitCompareArrows className="w-4 h-4 text-indigo-500" />
+                            <span>Compare PGs</span>
+                          </span>
+                          {compareCount > 0 && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-black">
+                              {compareCount}
+                            </span>
+                          )}
                         </Link>
                         <Link
                           href="/favorites"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                         >
-                          <Heart className="w-4 h-4 text-slate-500" />
+                          <Heart className="w-4 h-4 text-rose-500" />
                           <span>Wishlists</span>
                         </Link>
 
@@ -253,22 +320,13 @@ export default function Navbar() {
                             </Link>
                           </>
                         )}
-
-                        <Link
-                          href={user.role === 'ROLE_ADMIN' || user.role === 'ROLE_OWNER' ? '/admin/add-pg' : '/list-your-pg'}
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                        >
-                          <PlusCircle className="w-4 h-4 text-slate-500" />
-                          <span>List your PG</span>
-                        </Link>
                       </div>
 
-                      <div className="border-t border-slate-100 dark:border-slate-800 pt-1">
+                      <div className="border-t border-stone-100 dark:border-slate-800 pt-1">
                         <Link
                           href="/contact-us"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-slate-800"
                         >
                           <HelpCircle className="w-4 h-4 text-slate-500" />
                           <span>Help Centre</span>
@@ -289,6 +347,37 @@ export default function Navbar() {
                         Dashboards &amp; Portals
                       </div>
                       <Link
+                        href="/bookings"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-primary-50 dark:hover:bg-primary-950/30"
+                      >
+                        <CalendarCheck className="w-4 h-4 text-primary-500" />
+                        <span>Bookings</span>
+                      </Link>
+                      <Link
+                        href="/enquiries"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-teal-950/30"
+                      >
+                        <MailQuestion className="w-4 h-4 text-teal-500" />
+                        <span>Enquiries</span>
+                      </Link>
+                      <Link
+                        href="/compare"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center justify-between px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
+                      >
+                        <span className="flex items-center gap-3">
+                          <GitCompareArrows className="w-4 h-4 text-indigo-500" />
+                          <span>Compare PGs</span>
+                        </span>
+                        {compareCount > 0 && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-black">
+                            {compareCount}
+                          </span>
+                        )}
+                      </Link>
+                      <Link
                         href="/account"
                         onClick={() => setUserMenuOpen(false)}
                         className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-sky-50 dark:hover:bg-sky-950/30"
@@ -303,14 +392,6 @@ export default function Navbar() {
                       >
                         <Heart className="w-4 h-4 text-rose-500" />
                         <span>Wishlists</span>
-                      </Link>
-                      <Link
-                        href="/list-your-pg"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-teal-950/30"
-                      >
-                        <PlusCircle className="w-4 h-4 text-teal-500" />
-                        <span>List your PG</span>
                       </Link>
                       <Link
                         href="/admin"
@@ -331,7 +412,7 @@ export default function Navbar() {
                       <Link
                         href="/contact-us"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-slate-800"
                       >
                         <HelpCircle className="w-4 h-4 text-slate-500" />
                         <span>Help Centre</span>
@@ -344,7 +425,6 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-
     </header>
   );
 }
