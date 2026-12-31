@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(new URL('../../frontend/package.json', import.meta.url));
 const sharp = require('sharp');
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://qtnevwoavtfipksvxipw.supabase.co';
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://boebzjafetgrcciohemr.supabase.co';
 const SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
 if (!SECRET_KEY) {
   console.error('Missing SUPABASE_SECRET_KEY. Run with --env-file=../../.env.migrate');

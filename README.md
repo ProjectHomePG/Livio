@@ -188,7 +188,7 @@ SPRING_DATASOURCE_PASSWORD=your_secure_password
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-NEXT_PUBLIC_SITE_URL=https://bestpgnearme.com
+NEXT_PUBLIC_SITE_URL=https://www.bestpgnearme.com
 ```
 
 Repo root `.env.migrate` (gitignored, migration scripts only):
