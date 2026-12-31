@@ -62,7 +62,7 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <head>
-        <link rel="preconnect" href="https://qtnevwoavtfipksvxipw.supabase.co" />
+        <link rel="preconnect" href="https://boebzjafetgrcciohemr.supabase.co" />
         <script
           async
           src="https://www.googletagmanager.com/gtm.js?id=GTM-NN266WM4"

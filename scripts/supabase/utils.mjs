@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import fs from 'node:fs';
 
 export const SUPABASE_URL =
-  process.env.SUPABASE_URL || 'https://qtnevwoavtfipksvxipw.supabase.co';
+  process.env.SUPABASE_URL || 'https://boebzjafetgrcciohemr.supabase.co';
 export const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
 
 if (!SUPABASE_SECRET_KEY) {
