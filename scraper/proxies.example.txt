@@ -1,0 +1,3 @@
+# Copy to scraper/proxies.txt (gitignored) and fill in your own proxy credentials.
+# socks5://user:pass@host:port
+# http://user:pass@host:port

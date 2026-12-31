@@ -10,14 +10,13 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
 const SUMMARY_SELECT =
   'id,title,slug,description,address,city,state,zip_code,price,price_single,price_double,price_triple,gender_type,sharing_type,property_type,status,latitude,longitude,rating,reviews_count,created_at,updated_at,images(id,url,is_primary)';
 
-// Note: explicitly omit owner email from public SSR/API payloads.
+// Query public non-PII tables only (public.profiles is locked down by RLS).
 const DETAIL_SELECT =
   SUMMARY_SELECT +
-  ',rules,deposit_amount,maintenance_charges,cancellation_policy,google_maps_url,source' +
+  ',owner_id,rules,deposit_amount,maintenance_charges,cancellation_policy,google_maps_url,source' +
   ',amenities(id,name,icon)' +
   ',pg_nearby_places(id,name,distance,type)' +
-  ',owner:profiles(id,name,role)' +
-  ',reviews(id,rating,comment,created_at,user:profiles(id,name))';
+  ',reviews(id,rating,comment,created_at,user_id)';
 
 const SNAKE_TO_CAMEL = {
   zip_code: 'zipCode',
@@ -38,7 +37,14 @@ const SNAKE_TO_CAMEL = {
   updated_at: 'updatedAt',
 };
 
-export function mapPgRow(row) {
+function sanitizePostgrestFilterValue(value) {
+  return String(value || '')
+    .replace(/[,()\\%_*."']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function mapPgRow(row, publicProfileMap = null) {
   if (!row) return null;
   const pg = {};
   for (const [key, value] of Object.entries(row)) {
@@ -67,23 +73,37 @@ export function mapPgRow(row) {
     distance: place.distance,
     type: place.type,
   }));
-  if (row.owner) {
+
+  if (row.owner_id && publicProfileMap?.has(row.owner_id)) {
+    const owner = publicProfileMap.get(row.owner_id);
+    pg.owner = {
+      id: owner.id,
+      name: owner.name,
+      role: owner.role,
+    };
+  } else if (row.owner) {
     pg.owner = {
       id: row.owner.id,
       name: row.owner.name,
       role: row.owner.role,
     };
   }
+
   if (row.reviews) {
     pg.reviews = [...row.reviews]
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-      .map((review) => ({
-        id: review.id,
-        rating: review.rating,
-        comment: review.comment,
-        createdAt: review.created_at,
-        user: review.user,
-      }));
+      .map((review) => {
+        const pubUser = review.user_id ? publicProfileMap?.get(review.user_id) : null;
+        return {
+          id: review.id,
+          rating: review.rating,
+          comment: review.comment,
+          createdAt: review.created_at,
+          user: pubUser
+            ? { id: pubUser.id, name: pubUser.name }
+            : review.user || { id: review.user_id, name: 'Resident' },
+        };
+      });
   }
   return pg;
 }
@@ -107,12 +127,33 @@ async function postgrestGet(path, { revalidate = 3600 } = {}) {
       next: { revalidate },
     });
     if (!res.ok) {
+      console.warn(`[pgServer] PostgREST ${res.status} for ${path.split('?')[0]}`);
       return null;
     }
     return await res.json();
-  } catch {
+  } catch (err) {
+    console.warn(`[pgServer] Fetch failed for ${path.split('?')[0]}:`, err?.message || err);
     return null;
   }
+}
+
+async function fetchPublicProfilesById(ids, revalidate = 3600) {
+  const uniqueIds = Array.from(
+    new Set(
+      (ids || []).filter((id) => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id))
+    )
+  );
+  const map = new Map();
+  if (uniqueIds.length === 0) return map;
+
+  const query = `public_profiles?select=id,name,role&id=in.(${uniqueIds.join(',')})`;
+  const rows = await postgrestGet(query, { revalidate });
+  if (Array.isArray(rows)) {
+    for (const p of rows) {
+      if (p?.id) map.set(p.id, p);
+    }
+  }
+  return map;
 }
 
 /**
@@ -137,17 +178,18 @@ export async function getAllApprovedPgs({
     offset += pageSize;
   }
 
-  return rows.map(mapPgRow);
+  return rows.map((row) => mapPgRow(row));
 }
 
 /**
  * Fetch lightweight initial PGs for the homepage SSR payload.
  */
 export async function getInitialHomePgs(limit = 48) {
-  const query = `pgs?select=${encodeURIComponent(SUMMARY_SELECT)}&status=eq.APPROVED&order=reviews_count.desc,id.asc&limit=${limit}`;
+  const safeLimit = Math.max(1, Math.min(200, Math.floor(Number(limit) || 48)));
+  const query = `pgs?select=${encodeURIComponent(SUMMARY_SELECT)}&status=eq.APPROVED&order=reviews_count.desc,id.asc&limit=${safeLimit}`;
   const rows = await postgrestGet(query, { revalidate: 1800 });
   if (!Array.isArray(rows)) return [];
-  return rows.map(mapPgRow);
+  return rows.map((row) => mapPgRow(row));
 }
 
 /**
@@ -158,7 +200,14 @@ export async function getPgBySlug(slug) {
   const query = `pgs?select=${encodeURIComponent(DETAIL_SELECT)}&slug=eq.${encodeURIComponent(slug)}&status=eq.APPROVED&limit=1`;
   const rows = await postgrestGet(query, { revalidate: 3600 });
   if (!Array.isArray(rows) || rows.length === 0) return null;
-  return mapPgRow(rows[0]);
+
+  const row = rows[0];
+  const profileIds = [
+    row.owner_id,
+    ...(Array.isArray(row.reviews) ? row.reviews.map((r) => r.user_id) : []),
+  ];
+  const profileMap = await fetchPublicProfilesById(profileIds, 3600);
+  return mapPgRow(row, profileMap);
 }
 
 /**
@@ -176,12 +225,16 @@ export async function getPgSlugById(id) {
  * Fetch related PGs in the same city (excluding current property).
  */
 export async function getRelatedPgs(city, excludeId, limit = 6) {
-  if (!city) return [];
-  const safeCity = String(city).trim();
-  const query = `pgs?select=${encodeURIComponent(SUMMARY_SELECT)}&status=eq.APPROVED&city=ilike.${encodeURIComponent(`*${safeCity}*`)}&id=neq.${encodeURIComponent(excludeId)}&order=reviews_count.desc,id.asc&limit=${limit}`;
+  const safeCity = sanitizePostgrestFilterValue(city);
+  if (!safeCity) return [];
+  const safeLimit = Math.max(1, Math.min(20, Math.floor(Number(limit) || 6)));
+  const excludeClause = /^\d+$/.test(String(excludeId))
+    ? `&id=neq.${encodeURIComponent(String(excludeId))}`
+    : '';
+  const query = `pgs?select=${encodeURIComponent(SUMMARY_SELECT)}&status=eq.APPROVED&city=ilike.${encodeURIComponent(`*${safeCity}*`)}${excludeClause}&order=reviews_count.desc,id.asc&limit=${safeLimit}`;
   const rows = await postgrestGet(query, { revalidate: 3600 });
   if (!Array.isArray(rows)) return [];
-  return rows.map(mapPgRow);
+  return rows.map((row) => mapPgRow(row));
 }
 
 /**

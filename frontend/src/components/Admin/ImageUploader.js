@@ -3,7 +3,10 @@
 import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import { UploadCloud, Plus, X, Image as ImageIcon, Loader2, Star, Link as LinkIcon } from 'lucide-react';
-import storageService from '@/services/storageService';
+import storageService, { ALLOWED_IMAGE_ACCEPT } from '@/services/storageService';
+
+const ALLOWED_TYPES = new Set(ALLOWED_IMAGE_ACCEPT.split(','));
+const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export default function ImageUploader({ images = [], onChange, maxImages = 10 }) {
   const [isUploading, setIsUploading] = useState(false);
@@ -26,7 +29,14 @@ export default function ImageUploader({ images = [], onChange, maxImages = 10 })
     try {
       const uploadedUrls = [];
       for (const file of files) {
-        if (!file.type.startsWith('image/')) continue;
+        if (!ALLOWED_TYPES.has(String(file.type || '').toLowerCase())) {
+          setError('Only JPG, PNG, WEBP, and AVIF images are allowed (SVG is blocked for security).');
+          continue;
+        }
+        if (file.size > MAX_FILE_SIZE_BYTES) {
+          setError(`"${file.name}" exceeds the 5 MB limit.`);
+          continue;
+        }
         const url = await storageService.uploadImage(file, 'listings');
         uploadedUrls.push(url);
       }
@@ -44,8 +54,15 @@ export default function ImageUploader({ images = [], onChange, maxImages = 10 })
     e.preventDefault();
     const trimmed = urlInput.trim();
     if (!trimmed) return;
-    if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
+    let parsed;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
       setError('Please enter a valid https:// image link');
+      return;
+    }
+    if (parsed.protocol !== 'https:') {
+      setError('Image links must start with https://');
       return;
     }
     setError(null);
@@ -195,7 +212,7 @@ export default function ImageUploader({ images = [], onChange, maxImages = 10 })
         ref={fileInputRef}
         type="file"
         multiple
-        accept="image/*"
+        accept={ALLOWED_IMAGE_ACCEPT}
         onChange={handleFileSelect}
         className="hidden"
       />

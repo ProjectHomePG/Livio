@@ -1,5 +1,37 @@
 import { supabase } from '../lib/supabase';
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function sanitizeInquiry(contactData) {
+  const name = String(contactData?.name || '').trim();
+  const email = String(contactData?.email || '').trim().toLowerCase();
+  const phone = String(contactData?.phone || '').trim().slice(0, 30);
+  const message = String(contactData?.message || '').trim();
+  const pgId =
+    contactData?.pgId !== null && contactData?.pgId !== undefined && /^\d+$/.test(String(contactData.pgId))
+      ? Number(contactData.pgId)
+      : null;
+
+  if (!name || name.length > 200) {
+    throw new Error('Please enter a valid name (1–200 characters).');
+  }
+  if (!EMAIL_RE.test(email) || email.length > 320) {
+    throw new Error('Please enter a valid email address.');
+  }
+  if (message.length > 5000) {
+    throw new Error('Message is too long (maximum 5,000 characters).');
+  }
+
+  return {
+    pg_id: pgId,
+    name,
+    email,
+    phone: phone || null,
+    message,
+    status: 'PENDING',
+  };
+}
+
 /**
  * inquiryService handles booking inquiries and general contact messages.
  * Contact messages are posted without a pgId and surface in the admin inbox.
@@ -8,19 +40,11 @@ import { supabase } from '../lib/supabase';
 const inquiryService = {
   submitContact: async (contactData) => {
     try {
-      const { data, error } = await supabase
-        .from('inquiries')
-        .insert({
-          pg_id: contactData.pgId ?? null,
-          name: contactData.name,
-          email: contactData.email,
-          phone: contactData.phone,
-          message: contactData.message,
-        })
-        .select()
-        .single();
+      const payload = sanitizeInquiry(contactData);
+      // Do not chain .select().single(): anonymous users cannot read back inquiries under RLS.
+      const { error } = await supabase.from('inquiries').insert(payload);
       if (error) throw new Error(error.message);
-      return data;
+      return { submitted: true };
     } catch (error) {
       console.warn('Submit Contact failed:', error.message);
       throw new Error(error.message || 'Server unavailable. Please try again later.');
@@ -51,6 +75,10 @@ const inquiryService = {
   },
 
   updateStatus: async (id, status) => {
+    const allowed = new Set(['PENDING', 'CONTACTED', 'RESOLVED']);
+    if (!allowed.has(status)) {
+      throw new Error('Invalid inquiry status.');
+    }
     try {
       const { data, error } = await supabase
         .from('inquiries')

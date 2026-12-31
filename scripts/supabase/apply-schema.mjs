@@ -31,9 +31,13 @@ if (!files.length) {
   process.exit(1);
 }
 
+const sslConfig = process.env.DATABASE_SSL_CA
+  ? { rejectUnauthorized: true, ca: fs.readFileSync(process.env.DATABASE_SSL_CA, 'utf8') }
+  : { rejectUnauthorized: true };
+
 const client = new pg.Client({
   connectionString: DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: sslConfig,
 });
 
 try {

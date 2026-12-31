@@ -1,14 +1,14 @@
 export const BLOG_POSTS = [
   {
     slug: 'how-to-find-affordable-pg-in-india',
-    title: 'How to Find an Affordable PG in India Without Paying Brokerage',
+    title: 'How to Find an Affordable PG in India: Smart Search Guide',
     description:
       'A practical step-by-step guide to finding budget paying guest rooms in Indian cities, comparing hidden charges, and booking directly with property owners.',
     category: 'Renting Guide',
     publishedAt: '2026-10-12',
     updatedAt: '2026-11-10',
     readTime: '6 min read',
-    keywords: ['affordable PG in India', 'PG without brokerage', 'budget PG rooms'],
+    keywords: ['affordable PG in India', 'direct owner PG', 'budget PG rooms'],
     relatedLinks: [
       { label: 'Affordable PG in India', href: '/affordable-pg-in-india' },
       { label: 'PG Under ₹8,000', href: '/pg-under-8000' },
@@ -67,7 +67,7 @@ export const BLOG_POSTS = [
       {
         heading: 'Managed Coliving Spaces',
         paragraphs: [
-          'Coliving properties cater to young working professionals and interns who want private studios or twin-sharing rooms, high-speed Wi-Fi, coworking lounges, flexible guest rules, and app-based support—usually at a higher monthly rate.',
+          'Coliving properties cater to young working professionals and interns who want private studios or twin-sharing rooms, high-speed Wi-Fi, coworking lounges, flexible guest rules, and app-based support, usually at a higher monthly rate.',
         ],
       },
     ],
@@ -217,7 +217,7 @@ export const BLOG_POSTS = [
       {
         heading: 'When single sharing makes sense',
         paragraphs: [
-          'Single occupancy is ideal if you take frequent remote video calls, work late shifts, or value uninterrupted quiet—typically costing 25% to 45% more than double sharing in the same building.',
+          'Single occupancy is ideal if you take frequent remote video calls, work late shifts, or value uninterrupted quiet, typically costing 25% to 45% more than double sharing in the same building.',
         ],
       },
       {

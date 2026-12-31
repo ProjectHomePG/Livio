@@ -20,7 +20,7 @@ export default function Error({ error, reset }) {
             Something went wrong
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-            We hit an unexpected error while loading this page. It is not your fault — try again,
+            We hit an unexpected error while loading this page. It is not your fault. Try again,
             and if it keeps happening let us know.
           </p>
         </div>

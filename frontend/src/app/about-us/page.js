@@ -34,7 +34,7 @@ const STEPS = [
   {
     icon: Building2,
     title: 'Move in',
-    text: 'Visit the property, confirm the terms with the host, and lock in your room. No brokerage, no guesswork.',
+    text: 'Visit the property, confirm the terms with the host, and lock in your room with full clarity.',
   },
 ];
 
@@ -75,7 +75,7 @@ export default function AboutUsPage() {
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl">
           Livio PG Near Me is India&apos;s modern discovery platform for paying guest (PG) and co-living accommodations.
           We connect seekers directly with verified hosts, so students and working professionals can find a room
-          near their college or workplace without paying a broker.
+          near their college or workplace quickly and transparently.
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
           <Link

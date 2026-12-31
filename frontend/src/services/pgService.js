@@ -7,8 +7,7 @@ const DETAIL_SELECT =
   LIST_SELECT +
   ', amenities(id,name,icon)' +
   ', pg_nearby_places(id,name,distance,type)' +
-  ', owner:profiles(id,name,role)' +
-  ', reviews(id,rating,comment,created_at,user:profiles(id,name))';
+  ', reviews(id,rating,comment,created_at,user_id)';
 
 const SNAKE_TO_CAMEL = {
   zip_code: 'zipCode',
@@ -29,12 +28,53 @@ const SNAKE_TO_CAMEL = {
   updated_at: 'updatedAt',
 };
 
-function mapPg(row) {
+function sanitizeSearchTerm(q) {
+  return String(q || '')
+    .replace(/[,()\\%_*."']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function filterValidHttpsUrls(urls) {
+  if (!Array.isArray(urls)) return [];
+  return urls
+    .map((u) => String(u || '').trim())
+    .filter((u) => {
+      try {
+        return new URL(u).protocol === 'https:';
+      } catch {
+        return false;
+      }
+    });
+}
+
+async function fetchPublicProfileMap(ids) {
+  const uniqueIds = Array.from(
+    new Set((ids || []).filter((id) => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id)))
+  );
+  const map = new Map();
+  if (uniqueIds.length === 0) return map;
+  const { data, error } = await supabase
+    .from('public_profiles')
+    .select('id, name, role')
+    .in('id', uniqueIds);
+  if (!error && Array.isArray(data)) {
+    data.forEach((p) => map.set(p.id, p));
+  }
+  return map;
+}
+
+function mapPg(row, profileMap = null) {
   if (!row) return row;
   const pg = {};
   for (const [key, value] of Object.entries(row)) {
-    if (key === 'amenities' || key === 'pg_nearby_places' || key === 'owner' ||
-        key === 'reviews' || key === 'images') continue;
+    if (
+      key === 'amenities' ||
+      key === 'pg_nearby_places' ||
+      key === 'owner' ||
+      key === 'reviews' ||
+      key === 'images'
+    ) continue;
     pg[SNAKE_TO_CAMEL[key] || key] = value;
   }
   pg.images = (row.images || []).map((img) => ({
@@ -49,21 +89,27 @@ function mapPg(row) {
     distance: place.distance,
     type: place.type,
   }));
-  if (row.owner) pg.owner = row.owner;
+  if (row.owner_id && profileMap?.has(row.owner_id)) {
+    pg.owner = profileMap.get(row.owner_id);
+  } else if (row.owner) {
+    pg.owner = row.owner;
+  }
   if (row.reviews) {
     pg.reviews = row.reviews.map((review) => ({
       id: review.id,
       rating: review.rating,
       comment: review.comment,
       createdAt: review.created_at,
-      user: review.user,
+      user:
+        (review.user_id && profileMap?.get(review.user_id)) ||
+        review.user || { id: review.user_id, name: 'Resident' },
     }));
   }
   return pg;
 }
 
 function mapList(rows) {
-  return (rows || []).map(mapPg);
+  return (rows || []).map((row) => mapPg(row));
 }
 
 /** Form payload -> snake_case database row (only fields the UI can edit). */
@@ -176,6 +222,50 @@ export const pgService = {
     return mapList(allRows);
   },
 
+  getAllForAdmin: async () => {
+    const pageSize = 1000;
+    const allRows = [];
+    let offset = 0;
+
+    while (true) {
+      const { data, error } = await orderImages(
+        supabase
+          .from('pgs')
+          .select(LIST_SELECT)
+          .order('created_at', { ascending: false })
+          .range(offset, offset + pageSize - 1)
+      );
+      throwIf(error, 'Failed to load listings');
+      if (!data || data.length === 0) break;
+      allRows.push(...data);
+      if (data.length < pageSize) break;
+      offset += pageSize;
+    }
+
+    return mapList(allRows);
+  },
+
+  updateStatus: async (id, status) => {
+    const allowed = new Set([
+      'DRAFT',
+      'PENDING_VERIFICATION',
+      'APPROVED',
+      'REJECTED',
+      'SUSPENDED',
+      'ARCHIVED',
+    ]);
+    if (!allowed.has(status)) throw new Error('Invalid listing status.');
+
+    const { data, error } = await supabase
+      .from('pgs')
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .select('id, status')
+      .single();
+    throwIf(error, 'Failed to update listing status');
+    return data;
+  },
+
   search: async (query, filters = {}) => {
     const buildQuery = (from, to) => {
       let qb = supabase
@@ -185,20 +275,17 @@ export const pgService = {
         .order('id', { ascending: true })
         .range(from, to);
 
-      const q = (query || '').trim();
-      if (q) {
-        const safe = q.replace(/[,()\\]/g, ' ').trim();
-        if (safe) {
-          qb = qb.or(
-            `title.ilike.%${safe}%,city.ilike.%${safe}%,state.ilike.%${safe}%,address.ilike.%${safe}%`
-          );
-        }
+      const safe = sanitizeSearchTerm(query);
+      if (safe) {
+        qb = qb.or(
+          `title.ilike.%${safe}%,city.ilike.%${safe}%,state.ilike.%${safe}%,address.ilike.%${safe}%`
+        );
       }
       if (filters.gender && filters.gender !== 'ALL') {
-        qb = qb.ilike('gender_type', filters.gender);
+        qb = qb.ilike('gender_type', sanitizeSearchTerm(filters.gender));
       }
       if (filters.sharing && filters.sharing !== 'ALL') {
-        qb = qb.ilike('sharing_type', filters.sharing);
+        qb = qb.ilike('sharing_type', sanitizeSearchTerm(filters.sharing));
       }
       if (filters.minPrice) qb = qb.gte('price', Number(filters.minPrice));
       if (filters.maxPrice) qb = qb.lte('price', Number(filters.maxPrice));
@@ -232,15 +319,14 @@ export const pgService = {
   },
 
   getSuggestions: async (query, limit = 6) => {
-    const q = (query || '').trim();
-    if (!q || q.length < 2) return { pgs: [], locations: [] };
-    const safe = q.replace(/[,()\\]/g, ' ').trim();
-    if (!safe) return { pgs: [], locations: [] };
+    const safe = sanitizeSearchTerm(query);
+    if (!safe || safe.length < 2) return { pgs: [], locations: [] };
 
     try {
       const { data, error } = await supabase
         .from('pgs')
         .select('id, title, slug, city, state, address, price, price_single, price_double, price_triple, sharing_type, gender_type, rating, images(id,url,is_primary)')
+        .eq('status', 'APPROVED')
         .or(`title.ilike.%${safe}%,city.ilike.%${safe}%,state.ilike.%${safe}%,address.ilike.%${safe}%`)
         .limit(limit);
 
@@ -272,17 +358,22 @@ export const pgService = {
     }
   },
 
-
   getBySlug: async (slug) => {
     const { data, error } = await supabase
       .from('pgs')
       .select(DETAIL_SELECT)
       .eq('slug', slug)
+      .eq('status', 'APPROVED')
       .order('id', { referencedTable: 'images', ascending: true })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!data) throw new Error(`PG stay not found with slug: ${slug}`);
-    return mapPg(data);
+
+    const profileMap = await fetchPublicProfileMap([
+      data.owner_id,
+      ...(data.reviews || []).map((r) => r.user_id),
+    ]);
+    return mapPg(data, profileMap);
   },
 
   getById: async (id) => {
@@ -294,7 +385,12 @@ export const pgService = {
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!data) throw new Error('PG stay not found');
-    return mapPg(data);
+
+    const profileMap = await fetchPublicProfileMap([
+      data.owner_id,
+      ...(data.reviews || []).map((r) => r.user_id),
+    ]);
+    return mapPg(data, profileMap);
   },
 
   create: async (pgData) => {
@@ -304,7 +400,7 @@ export const pgService = {
     const row = toRow(pgData);
     row.owner_id = user.id;
     row.slug = await uniqueSlug(pgData.title);
-    row.status = 'APPROVED';
+    row.status = user.role === 'ROLE_ADMIN' ? 'APPROVED' : 'PENDING_VERIFICATION';
     row.property_type = row.property_type || 'PG';
     applyPriceFallback(row);
 
@@ -315,13 +411,15 @@ export const pgService = {
       .single();
     throwIf(error, 'Failed to create listing');
 
-    if (Array.isArray(pgData.imageUrls) && pgData.imageUrls.length > 0 && data?.id) {
-      const imageRows = pgData.imageUrls.map((url, idx) => ({
+    const validUrls = filterValidHttpsUrls(pgData.imageUrls);
+    if (validUrls.length > 0 && data?.id) {
+      const imageRows = validUrls.map((url, idx) => ({
         pg_id: data.id,
         url,
         is_primary: idx === 0,
       }));
-      await supabase.from('images').insert(imageRows);
+      const { error: imgErr } = await supabase.from('images').insert(imageRows);
+      if (imgErr) throw new Error(imgErr.message || 'Listing created, but failed to save images.');
     }
 
     return mapPg(data);
@@ -339,14 +437,27 @@ export const pgService = {
     if (!data?.length) throw new Error('You are not allowed to edit this listing.');
 
     if (Array.isArray(pgData.imageUrls)) {
-      await supabase.from('images').delete().eq('pg_id', id);
-      if (pgData.imageUrls.length > 0) {
-        const imageRows = pgData.imageUrls.map((url, idx) => ({
+      const validUrls = filterValidHttpsUrls(pgData.imageUrls);
+      // Fetch existing image IDs first so we only delete old rows AFTER new inserts succeed.
+      const { data: existingImgs } = await supabase
+        .from('images')
+        .select('id')
+        .eq('pg_id', id);
+      const oldIds = (existingImgs || []).map((img) => img.id);
+
+      if (validUrls.length > 0) {
+        const imageRows = validUrls.map((url, idx) => ({
           pg_id: id,
           url,
           is_primary: idx === 0,
         }));
-        await supabase.from('images').insert(imageRows);
+        const { error: insertErr } = await supabase.from('images').insert(imageRows);
+        throwIf(insertErr, 'Failed to save new images');
+      }
+
+      if (oldIds.length > 0) {
+        const { error: delErr } = await supabase.from('images').delete().in('id', oldIds);
+        throwIf(delErr, 'Failed to replace previous images');
       }
     }
 
@@ -371,12 +482,20 @@ export const pgService = {
   },
 
   submitInquiry: async (inquiryData) => {
+    const name = String(inquiryData?.name || '').trim();
+    const email = String(inquiryData?.email || '').trim().toLowerCase();
+    const phone = String(inquiryData?.phone || '').trim().slice(0, 30);
+    const message = String(inquiryData?.message || '').trim().slice(0, 5000);
+    if (!name || name.length > 200) throw new Error('Please enter a valid name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please enter a valid email address.');
+
     const { error } = await supabase.from('inquiries').insert({
       pg_id: inquiryData.pgId ?? null,
-      name: inquiryData.name,
-      email: inquiryData.email,
-      phone: inquiryData.phone,
-      message: inquiryData.message,
+      name,
+      email,
+      phone: phone || null,
+      message,
+      status: 'PENDING',
     });
     throwIf(error, 'Failed to submit inquiry');
     return { message: 'Inquiry submitted' };

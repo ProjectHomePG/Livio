@@ -22,41 +22,46 @@ function EditPGContent() {
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
-    const user = authService.getCurrentUser();
-    console.log('Edit page - current user:', user);
-    
-    if (!user) {
-      console.log('No user found, redirecting to login');
-      router.push('/login');
-      return;
-    }
-    
-    if (user.role !== 'ROLE_ADMIN' && user.role !== 'ROLE_OWNER') {
-      console.log('Invalid role for edit page:', user.role);
-      router.push('/admin');
-      return;
-    }
-    
-    setUserRole(user.role);
-    setInitialized(true);
+    let active = true;
 
     (async () => {
+      const user = await authService.getSessionUser();
+      if (!active) return;
+
+      if (!user) {
+        router.replace('/login');
+        return;
+      }
+
+      if (user.role !== 'ROLE_ADMIN' && user.role !== 'ROLE_OWNER') {
+        router.replace('/admin');
+        return;
+      }
+
+      setUserRole(user.role);
+      setInitialized(true);
+
       try {
         const data = await pgService.getById(id);
+        if (!active) return;
         // Check if owner is trying to edit someone else's PG
-        if (user.role === 'ROLE_OWNER' && data.owner?.id !== user.id) {
-          console.log('Owner trying to edit another owner\'s PG');
-          router.push('/admin');
+        if (user.role === 'ROLE_OWNER' && data.ownerId !== user.id && data.owner?.id !== user.id) {
+          router.replace('/admin');
           return;
         }
         setPg(data);
       } catch (err) {
+        if (!active) return;
         console.error("Failed to load PG:", err);
         setError(err.message || "Failed to fetch PG stay details.");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     })();
+
+    return () => {
+      active = false;
+    };
   }, [id, router]);
 
   const handleSubmit = async (formData) => {

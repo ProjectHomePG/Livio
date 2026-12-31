@@ -39,12 +39,7 @@ export const CATEGORIES = [
 ];
 
 export default function CategoryBar({ selectedCategory = 'all', onSelectCategory }) {
-  const {
-    showTotalBeforeTax,
-    toggleShowTotalBeforeTax,
-    setIsFilterModalOpen,
-    searchParams,
-  } = usePreferences();
+  const { setIsFilterModalOpen, searchParams } = usePreferences();
 
   const activeFilterCount = [
     searchParams?.placeType && searchParams.placeType !== 'ALL',
@@ -82,7 +77,7 @@ export default function CategoryBar({ selectedCategory = 'all', onSelectCategory
   };
 
   return (
-    <div className="w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <div className="w-full bg-[#FAFAF9]/95 dark:bg-slate-900/95 border-b border-stone-200/80 dark:border-slate-800 transition-colors">
       <div className="max-w-[2520px] mx-auto px-3 sm:px-6 md:px-10 xl:px-20">
         <div className="flex items-center justify-between gap-2 sm:gap-4 py-2.5 sm:py-3">
           {/* Categories Carousel */}
@@ -172,29 +167,6 @@ export default function CategoryBar({ selectedCategory = 'all', onSelectCategory
                 </span>
               )}
             </button>
-
-            {/* Total Before Taxes Switch (Desktop only) */}
-            <div className="hidden lg:flex items-center gap-3 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-xs">
-              <span className="select-none text-[11px] xl:text-xs">Display total before taxes</span>
-              <button
-                type="button"
-                onClick={toggleShowTotalBeforeTax}
-                role="switch"
-                aria-checked={showTotalBeforeTax}
-                className={`relative inline-flex h-5 w-10 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  showTotalBeforeTax
-                    ? 'bg-slate-900 dark:bg-primary-500'
-                    : 'bg-slate-200 dark:bg-slate-700'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                    showTotalBeforeTax ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </div>
           </div>
         </div>
       </div>

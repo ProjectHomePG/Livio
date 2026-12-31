@@ -8,6 +8,8 @@ import AdminSidebar from './AdminSidebar';
 
 /**
  * Client-side auth guard for the Admin/Owner console.
+ * Verifies the active session via supabase.auth.getUser() (never trusts localStorage alone).
+ * Server-side gating is also enforced in middleware.js and by Supabase RLS.
  */
 export default function AdminGuard({ children }) {
   const router = useRouter();
@@ -15,13 +17,28 @@ export default function AdminGuard({ children }) {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    const user = authService.getCurrentUser();
-    if (!user || (user.role !== 'ROLE_ADMIN' && user.role !== 'ROLE_OWNER')) {
-      router.push('/login');
-    } else {
-      setAuthorized(true);
-    }
-    setChecking(false);
+    let active = true;
+    authService
+      .getSessionUser()
+      .then((user) => {
+        if (!active) return;
+        if (!user) {
+          router.replace('/login?next=/admin');
+        } else if (user.role !== 'ROLE_ADMIN' && user.role !== 'ROLE_OWNER') {
+          router.replace('/account');
+        } else {
+          setAuthorized(true);
+        }
+      })
+      .catch(() => {
+        if (active) router.replace('/login');
+      })
+      .finally(() => {
+        if (active) setChecking(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   if (checking) {

@@ -27,15 +27,11 @@ export default function FavoritesPage() {
         const data = await pgService.getFavorites();
         setAllFetchedPgs(data || []);
       } else {
-        const localFavIds = Array.from(
-          favoriteIds.size > 0
-            ? favoriteIds
-            : new Set(JSON.parse(localStorage.getItem('livio_local_favs') || '[]'))
-        );
-        if (localFavIds.length > 0) {
+        const localFavIds = JSON.parse(localStorage.getItem('livio_local_favs') || '[]');
+        if (Array.isArray(localFavIds) && localFavIds.length > 0) {
+          const idSet = new Set(localFavIds);
           const allPgs = await pgService.getAll();
-          const matched = allPgs.filter((p) => localFavIds.includes(p.id));
-          setAllFetchedPgs(matched);
+          setAllFetchedPgs((allPgs || []).filter((p) => idSet.has(p.id)));
         } else {
           setAllFetchedPgs([]);
         }
@@ -46,24 +42,27 @@ export default function FavoritesPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [favoriteIds]);
+  }, []);
 
   useEffect(() => {
     loadFavorites();
+    const handleAuth = () => loadFavorites();
+    window.addEventListener('livio-auth-changed', handleAuth);
+    return () => window.removeEventListener('livio-auth-changed', handleAuth);
   }, [loadFavorites]);
 
-  // Filter in real-time according to current favoriteIds
+  // Filter instantaneously without refetching on every heart toggle
   const displayedFavorites = useMemo(() => {
     if (favoriteIds.size === 0) return [];
     return allFetchedPgs.filter((p) => favoriteIds.has(p.id));
   }, [allFetchedPgs, favoriteIds]);
 
   return (
-    <div className="w-full max-w-[2520px] mx-auto px-4 sm:px-6 md:px-10 xl:px-20 py-8 min-h-[70vh]">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-8 border-b border-slate-200 dark:border-slate-800 gap-4">
+    <div className="w-full max-w-[2520px] mx-auto px-4 sm:px-6 md:px-10 xl:px-20 py-8 pb-28 md:pb-16 min-h-[70vh]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-8 border-b border-stone-200 dark:border-slate-800 gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
               Wishlists
             </h1>
             {displayedFavorites.length > 0 && (
@@ -80,7 +79,7 @@ export default function FavoritesPage() {
         </div>
         <Link
           href="/search"
-          className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-slate-900 dark:bg-white dark:text-slate-900 rounded-full hover:bg-black dark:hover:bg-slate-100 transition-colors self-start sm:self-auto shadow-sm"
+          className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-slate-900 dark:bg-white dark:text-slate-900 rounded-full hover:opacity-90 active:scale-95 transition-all self-start sm:self-auto shadow-sm"
         >
           <Search className="w-3.5 h-3.5" />
           Browse Stays
@@ -90,20 +89,20 @@ export default function FavoritesPage() {
       {error && (
         <div className="my-6 p-4 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800 rounded-2xl text-rose-700 dark:text-rose-300 flex items-center justify-between text-xs">
           <span>{error}</span>
-          <button onClick={loadFavorites} className="text-rose-500 hover:text-rose-700 font-bold">
+          <button onClick={loadFavorites} className="text-rose-500 hover:text-rose-700 font-bold cursor-pointer">
             Retry
           </button>
         </div>
       )}
 
       {AUTH_ENABLED && !signedIn && displayedFavorites.length > 0 && (
-        <div className="mt-6 p-4 rounded-2xl bg-gradient-to-r from-rose-50 to-slate-50 dark:from-rose-950/30 dark:to-slate-900 border border-rose-200/70 dark:border-rose-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in">
+        <div className="mt-6 p-4 rounded-2xl bg-gradient-to-r from-rose-50 via-stone-50 to-teal-50 dark:from-rose-950/30 dark:via-slate-900 dark:to-teal-950/30 border border-rose-200/70 dark:border-rose-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in">
           <div className="text-xs text-slate-700 dark:text-slate-300">
             <span className="font-bold text-slate-900 dark:text-white">Saved locally on this browser.</span>{' '}
             Sign in to sync your wishlists across all devices.
           </div>
           <Link
-            href="/login"
+            href="/login?next=/favorites"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-opacity self-start sm:self-auto"
           >
             <LogIn className="w-3.5 h-3.5" />
@@ -128,9 +127,9 @@ export default function FavoritesPage() {
             </p>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold text-white bg-slate-900 dark:bg-white dark:text-slate-900 rounded-xl hover:bg-black dark:hover:bg-slate-100 transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold text-white bg-gradient-to-r from-primary-600 to-rose-500 rounded-xl hover:opacity-95 active:scale-95 transition-all shadow-md shadow-primary-500/20"
             >
-              <Sparkles className="w-4 h-4 text-amber-400" />
+              <Sparkles className="w-4 h-4 text-amber-300" />
               Start exploring
             </Link>
           </div>
