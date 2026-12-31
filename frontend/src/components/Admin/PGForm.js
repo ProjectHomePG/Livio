@@ -272,7 +272,7 @@ export default function PGForm({ initialData = null, onSubmit, submitting = fals
 
         <div>
           <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-            Latitude <span className="normal-case font-medium">(optional &mdash; powers &quot;Near Me&quot;)</span>
+            Latitude <span className="normal-case font-medium">(optional, powers &quot;Near Me&quot;)</span>
           </label>
           <input
             type="number"

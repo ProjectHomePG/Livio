@@ -234,18 +234,18 @@ export default function HomePage({ initialPgs = [] }) {
   }, [indexedPgs, selectedLocation, userCoords, selectedCategory, activeFilters]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-900 transition-colors">
-      {/* 1. Sticky Category & Convenient Locations Bar */}
-      <div className="sticky top-16 sm:top-20 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-xs">
+    <div className="min-h-screen flex flex-col bg-[var(--background)] transition-colors">
+      {/* 1. Sticky Category Bar (location pills scroll naturally to save mobile viewport height) */}
+      <div className="sticky top-16 sm:top-20 z-30 livio-glass shadow-2xs">
         <CategoryBar
           selectedCategory={selectedCategory}
           onSelectCategory={(catId) => setSelectedCategory(catId)}
         />
-        <LocationOptionsBar
-          selectedLocation={selectedLocation}
-          onSelectLocation={handleSelectLocation}
-        />
       </div>
+      <LocationOptionsBar
+        selectedLocation={selectedLocation}
+        onSelectLocation={handleSelectLocation}
+      />
 
       {/* Main Container */}
       <div className="flex-1 w-full max-w-[2520px] mx-auto px-3 sm:px-6 md:px-10 xl:px-20 pt-3 sm:pt-4 pb-24 md:pb-16">

@@ -7,16 +7,25 @@ import { Pencil, Trash2 } from 'lucide-react';
 import authService from '@/services/authService';
 import pgService from '@/services/pgService';
 
-export default function PropertyAdminActions({ pgId }) {
+export default function PropertyAdminActions({ pgId, ownerId }) {
   const router = useRouter();
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    setUser(authService.getCurrentUser());
+    let active = true;
+    authService.getSessionUser().then((sessionUser) => {
+      if (active) setUser(sessionUser);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const isAdmin = user?.role === 'ROLE_ADMIN' || user?.role === 'ROLE_OWNER';
-  if (!isAdmin) return null;
+  const canManage =
+    user?.role === 'ROLE_ADMIN' ||
+    (user?.role === 'ROLE_OWNER' && ownerId && user.id === ownerId);
+
+  if (!canManage) return null;
 
   const handleDelete = async () => {
     if (!confirm('Are you sure you want to delete this listing? This action cannot be undone.')) return;

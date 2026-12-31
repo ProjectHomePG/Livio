@@ -8,18 +8,18 @@ import LivioLogo from '../Shared/LivioLogo';
 export default function Footer() {
 
   return (
-    <footer className="w-full bg-[#F7F7F7] dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-300 transition-colors">
+    <footer className="w-full bg-stone-100/90 dark:bg-[#060911] border-t border-stone-200 dark:border-slate-800/90 text-slate-800 dark:text-slate-300 transition-colors pb-24 md:pb-0">
       <div className="max-w-[2520px] mx-auto px-4 sm:px-6 md:px-10 xl:px-20 py-12">
         {/* Brand Header */}
         <div className="pb-8 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <LivioLogo />
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md">
-            Livio PG Near Me — India&apos;s discovery platform for paying guest accommodations, student hostels, and co-living spaces across 14 cities.
+            Livio PG Near Me is India&apos;s discovery platform for paying guest accommodations, student hostels, and co-living spaces across 14 cities.
           </p>
         </div>
 
         {/* Links Grid */}
-        <div className="py-10 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs">
+        <div className="py-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 text-xs">
           {/* Col 1: Popular Cities */}
           <div>
             <h3 className="font-bold text-slate-900 dark:text-white mb-3 text-xs">Popular Cities</h3>
@@ -64,7 +64,22 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 4: Livio Support */}
+          {/* Col 4: Dashboards & Accounts */}
+          <div>
+            <h3 className="font-bold text-slate-900 dark:text-white mb-3 text-xs">Dashboards &amp; Accounts</h3>
+            <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">
+              <li><Link href="/account" className="hover:text-sky-600 dark:hover:text-sky-400 hover:underline">My Account</Link></li>
+              <li><Link href="/favorites" className="hover:text-rose-600 dark:hover:text-rose-400 hover:underline">Saved Wishlists</Link></li>
+              <li><Link href="/login" className="hover:underline">Sign In</Link></li>
+              <li><Link href="/register" className="hover:underline">Create Account</Link></li>
+              <li><Link href="/admin" className="hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline">Host &amp; Admin Studio</Link></li>
+              <li><Link href="/admin/inquiries" className="hover:text-teal-600 dark:hover:text-teal-400 hover:underline">Leads &amp; Inquiries</Link></li>
+              <li><Link href="/admin/reviews" className="hover:text-amber-600 dark:hover:text-amber-400 hover:underline">Guest Reviews</Link></li>
+              <li><Link href="/admin/settings" className="hover:underline">Host Settings</Link></li>
+            </ul>
+          </div>
+
+          {/* Col 5: Livio Support */}
           <div>
             <h3 className="font-bold text-slate-900 dark:text-white mb-3 text-xs">Support &amp; Legal</h3>
             <ul className="space-y-2.5 text-slate-600 dark:text-slate-400">

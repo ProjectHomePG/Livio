@@ -12,17 +12,11 @@ export default function ReviewCard({ review }) {
     day: 'numeric'
   });
 
-  let userName = typeof review.user === 'object' && review.user !== null 
-    ? review.user.name 
+  const userName = typeof review.user === 'object' && review.user !== null
+    ? review.user.name || "Resident"
     : (review.user || "Anonymous Guest");
 
-  let commentText = review.comment || "";
-
-  const nameMatch = commentText.match(/^\[([^\]]+)\]\s*/);
-  if (nameMatch) {
-    userName = nameMatch[1];
-    commentText = commentText.slice(nameMatch[0].length);
-  }
+  const commentText = review.comment || "";
 
   return (
     <div className="p-6 bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm space-y-4">

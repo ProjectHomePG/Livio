@@ -13,6 +13,9 @@ import {
   HelpCircle,
   Map,
   List,
+  MessageSquare,
+  Star,
+  BookOpen,
 } from 'lucide-react';
 import authService from '@/services/authService';
 import { AUTH_ENABLED } from '@/config';
@@ -28,7 +31,6 @@ export default function Navbar() {
     isMapView,
     toggleMapView,
     setIsMapView,
-    favoriteIds,
   } = usePreferences();
 
   const [user, setUser] = useState(null);
@@ -85,7 +87,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <header className="sticky top-0 z-40 w-full livio-glass border-b border-stone-200/80 dark:border-slate-800/90 shadow-2xs transition-colors">
       <div className="max-w-[2520px] mx-auto px-3 sm:px-6 md:px-10 xl:px-20">
         <div className="flex items-center justify-between h-16 sm:h-20 gap-1.5 sm:gap-3 md:gap-4">
           
@@ -136,21 +138,6 @@ export default function Navbar() {
               List your PG
             </Link>
 
-            {/* Wishlists Quick Access */}
-            <Link
-              href="/favorites"
-              className="relative p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors hidden lg:flex items-center justify-center"
-              aria-label="Wishlists"
-              title="Saved Wishlists"
-            >
-              <Heart className={`w-4 h-4 ${favoriteIds?.size > 0 ? 'fill-rose-500 text-rose-500' : 'text-slate-500'}`} />
-              {favoriteIds?.size > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[#FF385C] text-white text-[9px] font-black flex items-center justify-center">
-                  {favoriteIds.size > 9 ? '9+' : favoriteIds.size}
-                </span>
-              )}
-            </Link>
-
             {/* Theme Toggle (Always visible) */}
             <ThemeToggle />
 
@@ -197,16 +184,35 @@ export default function Navbar() {
                   {user ? (
                     <>
                       {/* User Info Header */}
-                      <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                          {user.name}
+                      <div className="px-4 py-3 border-b border-stone-100 dark:border-slate-800">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                            {user.name}
+                          </div>
+                          <span className={`shrink-0 text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full ${
+                            user.role === 'ROLE_ADMIN'
+                              ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300'
+                              : user.role === 'ROLE_OWNER'
+                              ? 'bg-teal-100 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300'
+                              : 'bg-stone-100 text-stone-600 dark:bg-slate-800 dark:text-slate-300'
+                          }`}>
+                            {user.role === 'ROLE_ADMIN' ? 'Admin' : user.role === 'ROLE_OWNER' ? 'Host' : 'Seeker'}
+                          </span>
                         </div>
                         <div className="text-[11px] text-slate-400 truncate mt-0.5">
-                          {user.email}
+                          {user.email || user.phone}
                         </div>
                       </div>
 
                       <div className="py-1">
+                        <Link
+                          href="/account"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        >
+                          <User className="w-4 h-4 text-slate-500" />
+                          <span>My Account</span>
+                        </Link>
                         <Link
                           href="/favorites"
                           onClick={() => setUserMenuOpen(false)}
@@ -217,14 +223,35 @@ export default function Navbar() {
                         </Link>
 
                         {(user.role === 'ROLE_ADMIN' || user.role === 'ROLE_OWNER') && (
-                          <Link
-                            href="/admin"
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                          >
-                            <Shield className="w-4 h-4 text-slate-500" />
-                            <span>Manage listings</span>
-                          </Link>
+                          <>
+                            <div className="px-4 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                              {user.role === 'ROLE_ADMIN' ? 'Admin Console' : 'Host Studio'}
+                            </div>
+                            <Link
+                              href="/admin"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
+                            >
+                              <Shield className="w-4 h-4 text-indigo-500" />
+                              <span>{user.role === 'ROLE_ADMIN' ? 'Admin Dashboard' : 'My PG Listings'}</span>
+                            </Link>
+                            <Link
+                              href="/admin/inquiries"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-teal-950/30"
+                            >
+                              <MessageSquare className="w-4 h-4 text-teal-500" />
+                              <span>{user.role === 'ROLE_ADMIN' ? 'All Inquiries' : 'My Leads'}</span>
+                            </Link>
+                            <Link
+                              href="/admin/reviews"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+                            >
+                              <Star className="w-4 h-4 text-amber-500" />
+                              <span>{user.role === 'ROLE_ADMIN' ? 'Review Moderation' : 'Guest Reviews'}</span>
+                            </Link>
+                          </>
                         )}
 
                         <Link
@@ -258,26 +285,53 @@ export default function Navbar() {
                     </>
                   ) : (
                     <div className="py-1">
+                      <div className="px-4 pt-1 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                        Dashboards &amp; Portals
+                      </div>
+                      <Link
+                        href="/account"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-sky-50 dark:hover:bg-sky-950/30"
+                      >
+                        <User className="w-4 h-4 text-sky-500" />
+                        <span>Seeker Account</span>
+                      </Link>
                       <Link
                         href="/favorites"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                       >
-                        <Heart className="w-4 h-4 text-slate-500" />
+                        <Heart className="w-4 h-4 text-rose-500" />
                         <span>Wishlists</span>
                       </Link>
                       <Link
                         href="/list-your-pg"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-teal-950/30"
                       >
-                        <PlusCircle className="w-4 h-4 text-slate-500" />
+                        <PlusCircle className="w-4 h-4 text-teal-500" />
                         <span>List your PG</span>
+                      </Link>
+                      <Link
+                        href="/admin"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
+                      >
+                        <Shield className="w-4 h-4 text-indigo-500" />
+                        <span>Host &amp; Admin Studio</span>
+                      </Link>
+                      <Link
+                        href="/blog"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+                      >
+                        <BookOpen className="w-4 h-4 text-amber-500" />
+                        <span>PG Guides &amp; Blog</span>
                       </Link>
                       <Link
                         href="/contact-us"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        className="flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                       >
                         <HelpCircle className="w-4 h-4 text-slate-500" />
                         <span>Help Centre</span>

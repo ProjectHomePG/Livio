@@ -48,6 +48,8 @@ export function PreferencesProvider({ children }) {
     location: '',
     checkIn: '',
     checkOut: '',
+    duration: '',
+    visitTime: '',
     guests: 1,
     sharing: 'ALL',
     gender: 'ALL',
@@ -86,8 +88,18 @@ export function PreferencesProvider({ children }) {
     }
 
     let mounted = true;
-    async function loadFavoritesOnce() {
+    async function loadFavoritesAndMerge() {
       if (authService.isAuthenticated()) {
+        // Merge any guest wishlist items saved in localStorage into Supabase
+        try {
+          const localFavs = JSON.parse(localStorage.getItem('livio_local_favs') || '[]');
+          if (Array.isArray(localFavs) && localFavs.length > 0) {
+            await Promise.allSettled(localFavs.map((pgId) => pgService.addFavorite(pgId)));
+            localStorage.removeItem('livio_local_favs');
+          }
+        } catch {
+          // ignore merge errors
+        }
         const ids = await pgService.getFavoriteIds();
         if (mounted) setFavoriteIds(new Set(ids));
       } else {
@@ -99,9 +111,14 @@ export function PreferencesProvider({ children }) {
         }
       }
     }
-    loadFavoritesOnce();
+    loadFavoritesAndMerge();
+    const handleAuthChanged = () => {
+      loadFavoritesAndMerge();
+    };
+    window.addEventListener('livio-auth-changed', handleAuthChanged);
     return () => {
       mounted = false;
+      window.removeEventListener('livio-auth-changed', handleAuthChanged);
     };
   }, []);
 

@@ -837,7 +837,7 @@ export const NATIONAL_PAGES = [
     description:
       'Find affordable PG accommodations in India starting under ₹10,000/month. Compare budget boys and girls PGs near colleges, metro stations, and IT corridors.',
     intro:
-      'Looking for budget-friendly accommodation without brokerage? Explore affordable paying guest and shared hostel listings across India with monthly options at or under ₹10,000.',
+      'Looking for budget-friendly accommodation directly from hosts? Explore affordable paying guest and shared hostel listings across India with monthly options at or under ₹10,000.',
     filter: (pg) => getLowestPrice(pg) > 0 && getLowestPrice(pg) <= 10000,
   },
   {

@@ -123,7 +123,7 @@ export default async function SeoLandingPage({ params }) {
 
     return (
       <LandingPageView
-        h1={`PG in ${cityObj.displayName} — Boys, Girls & Co-Living Stays`}
+        h1={`PG in ${cityObj.displayName}: Boys, Girls & Co-Living Stays`}
         intro={cityObj.intro}
         path={`/${cityObj.slug}`}
         breadcrumbs={[

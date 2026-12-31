@@ -52,7 +52,7 @@ const DIRECTORY_DATA = {
     { title: 'All India PG Directory', subtitle: 'Compare 1,600+ stays nationwide', href: '/pg-in-india' },
   ],
   guides: [
-    { title: 'Find Affordable PG in India', subtitle: 'Zero-brokerage search tips', href: '/blog/how-to-find-affordable-pg-in-india' },
+    { title: 'Find Affordable PG in India', subtitle: 'Budget-friendly search tips', href: '/blog/how-to-find-affordable-pg-in-india' },
     { title: 'PG vs Hostel vs Coliving', subtitle: 'Cost & privacy comparison', href: '/blog/pg-vs-hostel-vs-coliving' },
     { title: 'Best PG Areas in Bangalore', subtitle: 'Tech park & metro commute guide', href: '/blog/best-pg-areas-in-bangalore' },
     { title: 'Hyderabad PG Rent Guide', subtitle: 'Gachibowli & Madhapur insights', href: '/blog/pg-rent-guide-in-hyderabad' },
@@ -69,7 +69,7 @@ export default function InspirationFooter() {
   const displayedItems = isExpanded ? currentItems : currentItems.slice(0, 12);
 
   return (
-    <section className="w-full bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800 py-12 transition-colors">
+    <section className="w-full bg-stone-50 dark:bg-slate-900/60 border-t border-stone-200 dark:border-slate-800 py-12 transition-colors">
       <div className="max-w-[2520px] mx-auto px-4 sm:px-6 md:px-10 xl:px-20">
         <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-4">
           Explore PG Stays by Locality, City &amp; Category

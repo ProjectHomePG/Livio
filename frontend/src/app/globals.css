@@ -3,22 +3,25 @@
 @variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --color-primary-50: #fff1f2;
-  --color-primary-100: #ffe4e6;
-  --color-primary-200: #fecdd3;
-  --color-primary-300: #fda4af;
-  --color-primary-400: #fb7185;
-  --color-primary-500: #ff385c;
-  --color-primary-600: #e00b41;
+  --color-primary-50: #fff1f3;
+  --color-primary-100: #ffe4e8;
+  --color-primary-200: #fecdd5;
+  --color-primary-300: #fda4b4;
+  --color-primary-400: #fb718c;
+  --color-primary-500: #f43f5e;
+  --color-primary-600: #e11d48;
   --color-primary-700: #be123c;
   --color-primary-800: #9f1239;
   --color-primary-900: #881337;
   --color-primary-950: #4c0519;
 
-  --color-airbnb-rausch: #ff385c;
-  --color-airbnb-babu: #008489;
-  --color-airbnb-hof: #484848;
-  --color-airbnb-foggy: #767676;
+  --color-accent-teal: #0d9488;
+  --color-accent-amber: #d97706;
+
+  --color-airbnb-rausch: #f43f5e;
+  --color-airbnb-babu: #0d9488;
+  --color-airbnb-hof: #44403c;
+  --color-airbnb-foggy: #78716c;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -30,25 +33,25 @@
   --color-card-light: #ffffff;
   --color-card-dark: #0f172a;
 
-  --color-bg-light: #ffffff;
-  --color-bg-dark: #0b0f19;
+  --color-bg-light: #fafaf9;
+  --color-bg-dark: #090d16;
 
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #1e293b;
+  --background: #fafaf9;
+  --foreground: #18181b;
   --card: #ffffff;
-  --card-foreground: #1e293b;
-  --border: #e2e8f0;
-  --muted: #64748b;
+  --card-foreground: #18181b;
+  --border: #e7e5e4;
+  --muted: #57534e;
   color-scheme: light;
 }
 
 .dark, [data-theme="dark"] {
-  --background: #0b0f19;
+  --background: #090d16;
   --foreground: #f8fafc;
   --card: #111827;
   --card-foreground: #f8fafc;
@@ -211,6 +214,79 @@ body {
   transform: translateY(-3px);
 }
 
+@keyframes livioSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes livioNavPillIn {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes livioFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes livioPulseSlow {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.animate-sheet-up {
+  animation: livioSheetUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-nav-pill {
+  animation: livioNavPillIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.animate-float {
+  animation: livioFloat 6s ease-in-out infinite;
+}
+
+.animate-pulse-slow {
+  animation: livioPulseSlow 5s ease-in-out infinite;
+}
+
+.livio-glass {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+.dark .livio-glass {
+  background: rgba(15, 23, 42, 0.82);
+}
+
+:focus-visible {
+  outline: 2px solid #f43f5e;
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -220,7 +296,11 @@ body {
   .animate-fade-in,
   .animate-in.fade-in,
   .animate-in.zoom-in-95,
-  .animate-dropdown-enter {
+  .animate-dropdown-enter,
+  .animate-sheet-up,
+  .animate-nav-pill,
+  .animate-float,
+  .animate-pulse-slow {
     animation: none !important;
   }
   .livio-card-lift:hover {

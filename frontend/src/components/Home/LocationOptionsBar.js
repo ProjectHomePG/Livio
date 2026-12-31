@@ -85,7 +85,7 @@ export default function LocationOptionsBar({ selectedLocation = 'all', onSelectL
   };
 
   return (
-    <div className="w-full bg-slate-50/90 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800/80 py-2 backdrop-blur-sm transition-colors">
+    <div className="w-full bg-stone-100/80 dark:bg-slate-900/85 border-b border-stone-200/80 dark:border-slate-800/80 py-2 backdrop-blur-sm transition-colors">
       <div className="max-w-[2520px] mx-auto px-3 sm:px-6 md:px-10 xl:px-20">
         <div className="relative flex items-center">
           {/* Desktop Left Chevron (hidden on mobile to prevent blocking touch gestures) */}

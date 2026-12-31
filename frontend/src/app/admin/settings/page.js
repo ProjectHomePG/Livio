@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { Save, Bell, ShieldAlert, Check, User, Phone, Mail, Loader2 } from 'lucide-react';
 import AdminHeader from '../../../components/Admin/AdminHeader';
 import authService from '../../../services/authService';
-import { supabase } from '../../../lib/supabase';
 
 /**
  * AdminSettingsPage component.
@@ -21,18 +20,28 @@ export default function AdminSettingsPage() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    let active = true;
     const curr = authService.getCurrentUser();
     if (curr) {
       setUser(curr);
       setName(curr.name || '');
       setPhone(curr.phone || '');
     }
+    authService.getSessionUser().then((fresh) => {
+      if (!active || !fresh) return;
+      setUser(fresh);
+      setName(fresh.name || '');
+      setPhone(fresh.phone || '');
+    });
     try {
       const savedEmail = localStorage.getItem('livio_owner_email_alerts');
       const savedWa = localStorage.getItem('livio_owner_wa_alerts');
       if (savedEmail !== null) setEmailAlerts(savedEmail === 'true');
       if (savedWa !== null) setWhatsappAlerts(savedWa === 'true');
     } catch {}
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSave = async (e) => {
@@ -41,14 +50,11 @@ export default function AdminSettingsPage() {
     setError(null);
     try {
       if (user?.id) {
-        await supabase
-          .from('profiles')
-          .update({
-            name: name.trim(),
-            phone: phone.trim(),
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', user.id);
+        const updated = await authService.updateProfile({
+          name: name.trim(),
+          phone: phone.trim(),
+        });
+        setUser(updated);
       }
       localStorage.setItem('livio_owner_email_alerts', String(emailAlerts));
       localStorage.setItem('livio_owner_wa_alerts', String(whatsappAlerts));

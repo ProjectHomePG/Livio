@@ -3,35 +3,56 @@
 import React, { useEffect, useState } from 'react';
 import authService from '../../services/authService';
 
-/**
- * AdminHeader component.
- * Displays page titles, quick settings or notifications, and active host profile tags.
- */
-export default function AdminHeader({ title = "Overview", subtitle = "Manage listing data and coordinate requests." }) {
+export default function AdminHeader({
+  title = "Overview",
+  subtitle = "Manage listing data and coordinate requests.",
+  action = null,
+}) {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    setUser(authService.getCurrentUser());
+    const cached = authService.getCurrentUser();
+    if (cached) setUser(cached);
+    authService.getSessionUser().then((fresh) => {
+      if (fresh) setUser(fresh);
+    });
   }, []);
 
+  const roleLabel =
+    user?.role === 'ROLE_ADMIN'
+      ? 'Admin Profile'
+      : user?.role === 'ROLE_OWNER'
+      ? 'Host Profile'
+      : 'Account';
+  const initial = (user?.name || user?.email || 'U').trim().charAt(0).toUpperCase();
+
   return (
-    <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-slate-200 dark:border-slate-800 gap-4 mb-6">
+    <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-5 border-b border-stone-200 dark:border-slate-800 gap-4 mb-6">
       <div>
-        <h1 className="text-2xl font-black text-slate-800 dark:text-slate-100">{title}</h1>
-        <p className="text-xs text-slate-400 mt-1">{subtitle}</p>
+        <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+          {title}
+        </h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{subtitle}</p>
       </div>
 
-      {user && (
-        <div className="flex items-center space-x-3 bg-white dark:bg-slate-800 px-4 py-2.5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm w-fit">
-          <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-950/20 text-primary-600 flex items-center justify-center font-extrabold text-xs">
-            {user.name.charAt(0)}
+      <div className="flex flex-wrap items-center gap-3">
+        {action}
+        {user && (
+          <div className="flex items-center space-x-3 bg-stone-50 dark:bg-slate-900 px-3.5 py-2 rounded-2xl border border-stone-200/80 dark:border-slate-800 shadow-2xs w-fit">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary-500 to-rose-600 text-white flex items-center justify-center font-black text-xs shadow-sm">
+              {initial}
+            </div>
+            <div>
+              <span className="text-[9px] font-extrabold text-teal-700 dark:text-teal-400 uppercase tracking-wider block leading-tight">
+                {roleLabel}
+              </span>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-200 leading-tight">
+                {user.name || user.email || 'Member'}
+              </span>
+            </div>
           </div>
-          <div>
-            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block -mb-0.5">Admin Profile</span>
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{user.name}</span>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 }

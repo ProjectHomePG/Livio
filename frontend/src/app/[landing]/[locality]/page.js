@@ -108,7 +108,7 @@ export default async function LocalityLandingPage({ params }) {
 
   return (
     <LandingPageView
-      h1={`PG in ${localityObj.name}, ${cityObj.name} — Verified Listings & Rent`}
+      h1={`PG in ${localityObj.name}, ${cityObj.name}: Verified Listings & Rent`}
       intro={localityObj.intro}
       path={`/${cityObj.slug}/${localityObj.slug}`}
       breadcrumbs={[

@@ -360,7 +360,7 @@ export default async function PropertyDetailPage({ params }) {
 
           <PropertyFavoriteButton pgId={pg.id} title={pg.title} variant="compact" />
 
-          <PropertyAdminActions pgId={pg.id} />
+          <PropertyAdminActions pgId={pg.id} ownerId={pg.ownerId} />
 
           <ContactOwner pgId={pg.id} pgTitle={pg.title} city={pg.city} />
 
@@ -390,7 +390,7 @@ export default async function PropertyDetailPage({ params }) {
                 href={`/${cityLandingSlug}`}
                 className="text-xs font-bold text-primary-600 dark:text-primary-400 hover:underline"
               >
-                View all in {cityDisplayName} &rarr;
+                View all in {cityDisplayName}
               </Link>
             )}
           </div>

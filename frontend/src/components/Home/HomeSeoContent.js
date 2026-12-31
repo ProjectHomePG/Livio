@@ -38,7 +38,7 @@ export default function HomeSeoContent() {
           <p>
             Livio is a location-first accommodation marketplace built for one goal: helping you find a{' '}
             <strong className="font-semibold text-slate-800 dark:text-slate-200">PG near me</strong>{' '}
-            without brokers or scattered listings. Whether you are a student moving to a new campus or
+            directly through verified, organized listings. Whether you are a student moving to a new campus or
             a working professional joining an office near a tech park, Livio brings together{' '}
             <strong className="font-semibold text-slate-800 dark:text-slate-200">paying guest</strong>{' '}
             rooms, hostels, and co-living spaces across 14 major Indian cities. Search by locality,

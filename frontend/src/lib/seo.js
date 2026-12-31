@@ -31,7 +31,7 @@ export const HOME_FAQS = [
   {
     question: 'How do I find a PG near me on Livio?',
     answer:
-      'Open Livio, enable location access or select your city or locality, and sort available PG stays by distance, rent, sharing type, and resident policy. You can compare amenities and contact property hosts directly without brokerage.',
+      'Open Livio, enable location access or select your city or locality, and sort available PG stays by distance, rent, sharing type, and resident policy. You can compare amenities and contact property hosts directly.',
   },
   {
     question: 'Are there separate PG for boys and PG for girls?',
@@ -49,9 +49,9 @@ export const HOME_FAQS = [
       'Yes. You can browse city and locality guides or use the Student Hubs filter to find PG accommodations near major universities, coaching centres, and metro stations across India.',
   },
   {
-    question: 'Does Livio charge brokerage for PG enquiries?',
+    question: 'Does Livio charge any fee for PG enquiries?',
     answer:
-      'No. Livio is a free PG discovery marketplace. Seekers can browse listings and submit enquiries directly to property owners without paying brokerage fees to Livio.',
+      'No. Livio is a free PG discovery marketplace. Seekers can browse listings and submit enquiries directly to property owners at no cost.',
   },
 ];
 

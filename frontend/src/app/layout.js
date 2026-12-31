@@ -10,6 +10,14 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.bestpgnearme.com";
 const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
+let supabasePreconnectOrigin = "";
+try {
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    supabasePreconnectOrigin = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin;
+  }
+} catch {
+  supabasePreconnectOrigin = "";
+}
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -62,7 +70,9 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <head>
-        <link rel="preconnect" href="https://boebzjafetgrcciohemr.supabase.co" />
+        {supabasePreconnectOrigin && (
+          <link rel="preconnect" href={supabasePreconnectOrigin} />
+        )}
         <script
           async
           src="https://www.googletagmanager.com/gtm.js?id=GTM-NN266WM4"

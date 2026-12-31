@@ -23,6 +23,7 @@ function PGCard({ pg, priority = false }) {
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isHeartAnimating, setIsHeartAnimating] = useState(false);
+  const [failedSrcs, setFailedSrcs] = useState(() => new Set());
 
   const images = React.useMemo(() => {
     if (pg.images && pg.images.length > 0) {
@@ -54,7 +55,9 @@ function PGCard({ pg, priority = false }) {
     setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   };
 
-  const activeSrc = images[currentImageIndex] || FALLBACK_IMAGES[0];
+  const activeRawSrc = images[currentImageIndex] || FALLBACK_IMAGES[0];
+  const fallbackSrc = FALLBACK_IMAGES[Math.abs(Number(pg.id) || 0) % FALLBACK_IMAGES.length];
+  const activeSrc = failedSrcs.has(activeRawSrc) ? fallbackSrc : activeRawSrc;
   const basePrice = pg.priceTriple || pg.priceDouble || pg.priceSingle || pg.price || 0;
   const hasRealRating = typeof pg.rating === 'number' && pg.rating > 0 && (pg.reviewsCount ?? 0) > 0;
   const isGuestFavourite = hasRealRating && pg.rating >= 4.7;
@@ -64,8 +67,8 @@ function PGCard({ pg, priority = false }) {
   const imageAlt = `${pg.title || 'PG Stay'} - ${genderLabel} PG in ${pg.city || 'India'}`;
 
   return (
-    <article className="group relative flex flex-col cursor-pointer select-none livio-card-lift">
-      <div className="relative aspect-[20/19] w-full rounded-2xl overflow-hidden bg-slate-200/70 dark:bg-slate-800 shadow-sm group-hover:shadow-airbnb-hover transition-all duration-300">
+    <article className="group relative flex flex-col cursor-pointer select-none livio-card-lift rounded-2xl">
+      <div className="relative aspect-[20/19] w-full rounded-2xl overflow-hidden bg-stone-200/70 dark:bg-slate-800 border border-stone-200/60 dark:border-slate-800 shadow-xs group-hover:shadow-xl group-hover:shadow-stone-900/10 dark:group-hover:shadow-black/40 transition-all duration-300">
         <Link href={propertyHref} className="relative block w-full h-full">
           <Image
             src={activeSrc}
@@ -74,6 +77,14 @@ function PGCard({ pg, priority = false }) {
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
             priority={priority}
             unoptimized={!isOptimizableUrl(activeSrc)}
+            onError={() => {
+              setFailedSrcs((prev) => {
+                if (prev.has(activeRawSrc)) return prev;
+                const next = new Set(prev);
+                next.add(activeRawSrc);
+                return next;
+              });
+            }}
             className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 via-black/15 to-transparent" />

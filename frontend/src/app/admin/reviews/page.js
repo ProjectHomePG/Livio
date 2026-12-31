@@ -6,6 +6,7 @@ import { Star, Trash2, Loader2, AlertCircle, Building2, User, ExternalLink, Sear
 import AdminHeader from '../../../components/Admin/AdminHeader';
 import RatingStars from '../../../components/Details/RatingStars';
 import reviewService from '../../../services/reviewService';
+import authService from '../../../services/authService';
 
 export default function AdminReviewsPage() {
   const [reviews, setReviews] = useState([]);
@@ -14,23 +15,43 @@ export default function AdminReviewsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [ratingFilter, setRatingFilter] = useState('ALL');
   const [deletingId, setDeletingId] = useState(null);
+  const [userRole, setUserRole] = useState(null);
+  const isAdmin = userRole === 'ROLE_ADMIN';
+  const isStaff = userRole === 'ROLE_ADMIN' || userRole === 'ROLE_OWNER';
 
-  const loadReviews = async () => {
+  const loadReviews = async (user) => {
     setLoading(true);
     setError(null);
     try {
-      const data = await reviewService.getAll();
+      const data =
+        user?.role === 'ROLE_ADMIN'
+          ? await reviewService.getAll()
+          : await reviewService.getForOwner(user?.id);
       setReviews(data);
     } catch (err) {
       console.error('Failed to load reviews:', err);
-      setError('Failed to fetch reviews. Please check your admin privileges.');
+      setError('Failed to fetch reviews. Please check your permissions.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadReviews();
+    let active = true;
+    authService.getSessionUser().then((user) => {
+      if (!active) return;
+      if (user?.role === 'ROLE_ADMIN' || user?.role === 'ROLE_OWNER') {
+        setUserRole(user.role);
+        loadReviews(user);
+      } else {
+        setUserRole(null);
+        setLoading(false);
+        setError('Host or Admin access is required to view reviews.');
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleDelete = async (id) => {
@@ -76,8 +97,12 @@ export default function AdminReviewsPage() {
   return (
     <div className="space-y-6">
       <AdminHeader
-        title="Review Moderation"
-        subtitle="Review, approve, and moderate customer ratings across all listed properties."
+        title={isAdmin ? 'Review Moderation' : 'Guest Reviews'}
+        subtitle={
+          isAdmin
+            ? 'Review and moderate customer ratings across all listed properties.'
+            : 'Track resident ratings and feedback left on your PG stays.'
+        }
       />
 
       {/* Metric Cards */}
@@ -144,7 +169,7 @@ export default function AdminReviewsPage() {
       )}
 
       {/* Review Cards List */}
-      {loading ? (
+      {isStaff && (loading ? (
         <div className="p-16 text-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary-500 mx-auto mb-2" />
           <p className="text-xs font-bold text-slate-400">Loading reviews...</p>
@@ -203,31 +228,34 @@ export default function AdminReviewsPage() {
                   </div>
 
                   <div className="flex items-center gap-2 self-start sm:self-auto">
-                    {rev.pg?.id && (
+                    {rev.pg?.slug || rev.pg?.id ? (
                       <Link
-                        href={`/pg?id=${rev.pg.id}`}
+                        href={rev.pg?.slug ? `/property/${encodeURIComponent(rev.pg.slug)}` : `/pg?id=${rev.pg.id}`}
                         target="_blank"
+                        rel="noopener noreferrer"
                         className="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors text-xs font-semibold flex items-center gap-1"
                         title="View PG on site"
                       >
                         <ExternalLink className="w-4 h-4" />
                         <span className="hidden sm:inline">View stay</span>
                       </Link>
+                    ) : null}
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        disabled={deletingId === rev.id}
+                        onClick={() => handleDelete(rev.id)}
+                        className="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors text-xs font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                        title="Delete review"
+                      >
+                        {deletingId === rev.id ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-4 h-4" />
+                        )}
+                        <span className="hidden sm:inline">Delete</span>
+                      </button>
                     )}
-                    <button
-                      type="button"
-                      disabled={deletingId === rev.id}
-                      onClick={() => handleDelete(rev.id)}
-                      className="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors text-xs font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                      title="Delete review"
-                    >
-                      {deletingId === rev.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Trash2 className="w-4 h-4" />
-                      )}
-                      <span className="hidden sm:inline">Delete</span>
-                    </button>
                   </div>
                 </div>
 
@@ -238,7 +266,7 @@ export default function AdminReviewsPage() {
             );
           })}
         </div>
-      )}
+      ))}
     </div>
   );
 }

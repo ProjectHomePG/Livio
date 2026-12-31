@@ -96,7 +96,7 @@ export default function ImageGallery({ images = [], pgTitle = 'PG Accommodation'
         <div className="relative h-[300px] md:h-[400px] rounded-3xl overflow-hidden shadow-sm bg-slate-200 dark:bg-slate-700">
           <Image
             src={sortedImages[0].url}
-            alt={`${pgTitle} in ${pgLocation} — exterior and room view`}
+            alt={`${pgTitle} in ${pgLocation}: exterior and room view`}
             fill
             sizes="(max-width: 768px) 100vw, 1200px"
             priority
@@ -111,7 +111,7 @@ export default function ImageGallery({ images = [], pgTitle = 'PG Accommodation'
           <div className="col-span-2 row-span-2 relative bg-slate-200 dark:bg-slate-700 overflow-hidden">
             <Image
               src={sortedImages[0].url}
-              alt={`${pgTitle} in ${pgLocation} — main property view`}
+              alt={`${pgTitle} in ${pgLocation}: main property view`}
               fill
               sizes="(max-width: 768px) 100vw, 600px"
               priority
@@ -124,7 +124,7 @@ export default function ImageGallery({ images = [], pgTitle = 'PG Accommodation'
             <div key={img.id || i} className="relative bg-slate-200 dark:bg-slate-700 overflow-hidden">
               <Image
                 src={img.url}
-                alt={`${pgTitle} in ${pgLocation} — photo ${i + 2}`}
+                alt={`${pgTitle} in ${pgLocation}: photo ${i + 2}`}
                 fill
                 sizes="(max-width: 768px) 50vw, 300px"
                 unoptimized={!isOptimizableUrl(img.url)}
@@ -167,7 +167,7 @@ export default function ImageGallery({ images = [], pgTitle = 'PG Accommodation'
                 <div key={img.id || i} className="relative aspect-[4/3] rounded-xl overflow-hidden">
                   <Image
                     src={img.url}
-                    alt={`${pgTitle} in ${pgLocation} — gallery photo ${i + 1}`}
+                    alt={`${pgTitle} in ${pgLocation}: gallery photo ${i + 1}`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
                     unoptimized={!isOptimizableUrl(img.url)}
