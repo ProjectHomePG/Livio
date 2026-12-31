@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { ShieldCheck, MapPin, Building2, UserCircle2, LayoutDashboard, BookOpen, PlusCircle } from 'lucide-react';
 import HomePageClient from '../components/Home/HomePageClient';
 import HomeSeoContent from '../components/Home/HomeSeoContent';
-import AirbnbSearchBar from '../components/Home/AirbnbSearchBar';
 import { getInitialHomePgs } from '../lib/pgServer';
 import {
   HOME_TITLE,
@@ -137,10 +136,6 @@ export default async function HomePage() {
               <p className="text-xs sm:text-sm text-stone-600 dark:text-slate-300 leading-relaxed max-w-2xl">
                 Compare verified boys PG, girls PG, student hostels, and co-living spaces near colleges, tech parks, and metro stations with flexible stay durations, transparent rents, and instant owner enquiries.
               </p>
-
-              <div className="pt-1 max-w-xl">
-                <AirbnbSearchBar />
-              </div>
 
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 {[

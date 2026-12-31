@@ -22,6 +22,7 @@ import {
 import authService from '@/services/authService';
 import { AUTH_ENABLED } from '@/config';
 import LivioLogo from '../Shared/LivioLogo';
+import AirbnbSearchBar from '../Home/AirbnbSearchBar';
 import ThemeToggle from '../Shared/ThemeToggle';
 import { usePreferences } from '@/context/PreferencesContext';
 
@@ -124,34 +125,37 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* 2. Center: Primary Navigation (Bookings, Enquiries, Compare) */}
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1.5 bg-stone-100/80 dark:bg-slate-800/70 p-1 rounded-full border border-stone-200/80 dark:border-slate-700/70">
-            {primaryLinks.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border transition-all duration-200 active:scale-95 whitespace-nowrap ${
-                    item.active
-                      ? `${item.activeTone} shadow-xs`
-                      : 'border-transparent text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{item.label}</span>
-                  {item.badge && (
-                    <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center animate-nav-pill">
-                      {item.badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+          {/* 2. Center: Search Bar (with Duration & Time) */}
+          <div className="flex-1 flex justify-center items-center px-1 sm:px-2 min-w-0 max-w-xl">
+            <AirbnbSearchBar />
+          </div>
 
-          {/* 3. Right: Map Toggle, Theme, Auth & User Menu */}
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          {/* 3. Right: Bookings, Enquiries, Compare, Map Toggle, Theme & User Menu */}
+          <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
+            <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 mr-1">
+              {primaryLinks.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`relative inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border transition-all duration-200 active:scale-95 whitespace-nowrap ${
+                      item.active
+                        ? `${item.activeTone} shadow-xs`
+                        : 'border-transparent text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{item.label}</span>
+                    {item.badge && (
+                      <span className="min-w-[16px] h-[16px] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center animate-nav-pill">
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
             {/* Show Map / List Toggle Button */}
             <button
               type="button"
@@ -179,9 +183,9 @@ export default function Navbar() {
 
             <ThemeToggle />
 
-            {/* Quick Auth Pills when signed out (Tablet & Desktop) */}
+            {/* Quick Auth Pills when signed out (Wide Desktop so Search + Bookings/Enquiries/Compare never crowd) */}
             {AUTH_ENABLED && !user && (
-              <div className="hidden sm:flex items-center gap-1.5">
+              <div className="hidden 2xl:flex items-center gap-1.5">
                 <Link
                   href="/login"
                   className="px-3.5 py-2 rounded-full text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
@@ -343,6 +347,24 @@ export default function Navbar() {
                     </>
                   ) : (
                     <div className="py-1">
+                      {AUTH_ENABLED && (
+                        <div className="px-3 pb-2 mb-1.5 border-b border-stone-100 dark:border-slate-800 flex gap-2">
+                          <Link
+                            href="/login"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex-1 text-center py-2 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-slate-800"
+                          >
+                            Log in
+                          </Link>
+                          <Link
+                            href="/register"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex-1 text-center py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90"
+                          >
+                            Sign up
+                          </Link>
+                        </div>
+                      )}
                       <div className="px-4 pt-1 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                         Dashboards &amp; Portals
                       </div>

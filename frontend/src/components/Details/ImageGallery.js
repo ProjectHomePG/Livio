@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Image as ImageIcon, Heart, Share2, Grid, X, Check } from 'lucide-react';
-import { trackContactClick } from '@/lib/analytics';
+import { Image as ImageIcon, Grid, X } from 'lucide-react';
 
 function isOptimizableUrl(url) {
   if (!url) return false;
@@ -11,9 +10,7 @@ function isOptimizableUrl(url) {
 }
 
 export default function ImageGallery({ images = [], pgTitle = 'PG Accommodation', pgLocation = 'India' }) {
-  const [liked, setLiked] = useState(false);
   const [showAll, setShowAll] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const galleryImages = images.filter((img) => !img.url?.includes('_thumb'));
   const sortedImages = galleryImages.length > 0 ? galleryImages : images;
@@ -28,22 +25,6 @@ export default function ImageGallery({ images = [], pgTitle = 'PG Accommodation'
       document.body.style.overflow = '';
     };
   }, [showAll]);
-
-  const handleShare = async () => {
-    trackContactClick('share_property');
-    const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: pgTitle, url: shareUrl });
-      } else if (navigator.clipboard && shareUrl) {
-        await navigator.clipboard.writeText(shareUrl);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }
-    } catch {
-      // ignore user-cancelled share
-    }
-  };
 
   if (images.length === 0) {
     return (
@@ -70,26 +51,9 @@ export default function ImageGallery({ images = [], pgTitle = 'PG Accommodation'
           <ImageIcon className="w-5 h-5 mr-2 text-primary-500" />
           Photo Gallery
         </h2>
-        <div className="flex space-x-2">
-          <button
-            type="button"
-            onClick={handleShare}
-            className="flex items-center text-xs font-bold px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 shadow-sm cursor-pointer"
-          >
-            {copied ? <Check className="w-3.5 h-3.5 mr-1.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5 mr-1.5" />}
-            {copied ? 'Link copied' : 'Share'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setLiked(!liked)}
-            className={`flex items-center text-xs font-bold px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm cursor-pointer ${
-              liked ? 'text-rose-500 border-rose-200' : 'text-slate-700 dark:text-slate-300'
-            }`}
-          >
-            <Heart className={`w-3.5 h-3.5 mr-1.5 ${liked ? 'fill-rose-500 text-rose-500' : ''}`} />
-            {liked ? 'Saved' : 'Save'}
-          </button>
-        </div>
+        <span className="text-xs font-semibold text-slate-400">
+          {sortedImages.length} photo{sortedImages.length !== 1 ? 's' : ''}
+        </span>
       </div>
 
       {sortedImages.length === 1 && (

@@ -358,8 +358,6 @@ export default async function PropertyDetailPage({ params }) {
             </div>
           </div>
 
-          <PropertyFavoriteButton pgId={pg.id} title={pg.title} variant="compact" />
-
           <PropertyAdminActions pgId={pg.id} ownerId={pg.ownerId} />
 
           <ContactOwner pgId={pg.id} pgTitle={pg.title} city={pg.city} />
